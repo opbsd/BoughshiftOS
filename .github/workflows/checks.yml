@@ -68,9 +68,7 @@ jobs:
         run: |
           cd dist/native
           for file in build-info.txt SHA256SUMS boot-layout.txt qemu-serial.log; do
-              if [ -e "$file" ]; then printf '
-== %s
-' "$file"; cat "$file"; fi
+              if [ -e "$file" ]; then echo "== $file"; cat "$file"; fi
           done
           qemu-system-x86_64 --version
       - uses: actions/upload-artifact@v4
