@@ -57,6 +57,22 @@ unpack() {
         rmdir -- "$stage"
     fi
 }
+
+# Kconfig drops options with unmet dependencies without reporting them.
+check_config() {
+    local requested="$1" resolved="$2" option missing=0
+    while IFS= read -r option; do
+        [[ $option == CONFIG_* ]] || continue
+        if ! grep -qxF -- "$option" "$resolved"; then
+            printf 'Requested option is missing from %s: %s
+' "$resolved" "$option" >&2
+            grep -E "^(# )?${option%%=*}[= ]" "$resolved" >&2 || true
+            missing=1
+        fi
+    done < "$requested"
+    return "$missing"
+}
+
 unpack linux-6.18.66.tar.xz linux-6.18.66
 unpack musl-1.2.6.tar.gz musl-1.2.6
 unpack busybox-1.38.0.tar.bz2 busybox-1.38.0
@@ -99,9 +115,7 @@ while IFS='=' read -r symbol _value; do
 done < "$profile/busybox.config"
 "$linux/scripts/config" --file "$work/busybox/.config" "${busybox_options[@]}"
 "${busybox_make[@]}" oldconfig </dev/null
-for option in STATIC ASH INIT LOGIN MOUNT INSTALL_APPLET_SYMLINKS; do
-    grep -qx "CONFIG_${option}=y" "$work/busybox/.config"
-done
+check_config "$profile/busybox.config" "$work/busybox/.config"
 "${busybox_make[@]}" -j"$jobs"
 
 (
@@ -158,9 +172,7 @@ install -Dm0644 "$profile/sources.lock" "$rootfs/usr/share/boughshift/sources.lo
     --set-str INITRAMFS_SOURCE "$rootfs $profile/devices.list" \
     --set-val INITRAMFS_ROOT_UID "$(id -u)" --set-val INITRAMFS_ROOT_GID "$(id -g)"
 "${kernel[@]}" olddefconfig
-for option in EFI_STUB BLK_DEV_INITRD BINFMT_SCRIPT DEVTMPFS SERIAL_8250_CONSOLE FILE_LOCKING; do
-    grep -qx "CONFIG_${option}=y" "$work/kernel/.config"
-done
+check_config "$profile/kernel.config" "$work/kernel/.config"
 "${kernel[@]}" -j"$jobs" bzImage
 
 kernel_image="$work/kernel/arch/x86/boot/bzImage"
