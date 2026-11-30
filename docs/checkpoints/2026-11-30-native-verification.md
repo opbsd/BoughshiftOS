@@ -63,6 +63,11 @@ exposed these problems, now fixed:
 - A conflict cannot be resolved within a branch. Copying Main's version into the
   branch clears it, and the next edit to that file conflicts again. Decide how
   the owner wants to resolve conflicts before changing this.
+- The image is not reproducible yet. Commit `e226718`, with the same image
+  inputs, passed the same checks in run 46525895409 with SHA-256
+  `9fd621430df13828082f77f88682018a42797705111ffafe2cd30ef3ce279981`. Likely
+  sources are initramfs file times and the random build paths; neither has been
+  confirmed.
 - The source has no declared license.
 - `.directory` is a KDE folder setting committed with the initial upload.
 
