@@ -1,0 +1,205 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from boughshift.demo import create_demo
+from boughshift.filesystem import WorkspaceError
+from boughshift.workspace import Store
+
+
+class WorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.store = Store(root / "data")
+        self.main = root / "project"
+        self.main.mkdir()
+        self.write(self.main, "project.txt", "stable\n")
+        self.write(self.main, "theme.txt", "light\n")
+        self.write(self.main, "route.txt", "08:00\n")
+        self.write(self.main, "obsolete.txt", "old\n")
+        self.project = self.store.register(self.main)
+        self.branch_id = self.store.create_branch(self.project, "Evening")
+        self.branch = self.store.branch_path(self.project, self.branch_id)
+
+    @staticmethod
+    def write(root, path, value):
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(value, encoding="utf-8")
+
+    def review(self):
+        return {item.path: item for item in self.store.review(self.project, self.branch_id)}
+
+    def prepare(self, *files):
+        return self.store.prepare(self.project, self.branch_id, files)
+
+    def apply(self):
+        return self.store.apply(self.project, self.branch_id)
+
+    def test_trial_rehearses_selected_changes_on_top_of_current_main(self):
+        self.write(self.main, "project.txt", "stable with hotfix\n")
+        self.write(self.main, "route.txt", "09:00\n")
+        self.write(self.branch, "route.txt", "10:00\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.write(self.branch, "assets/palette.txt", "mint\n")
+        (self.branch / "obsolete.txt").unlink()
+
+        self.assertEqual({name: entry.status for name, entry in self.review().items()}, {
+            "assets/palette.txt": "Added", "obsolete.txt": "Deleted",
+            "route.txt": "Conflict", "theme.txt": "Modified",
+        })
+        self.assertIn("+dark", self.store.diff(self.project, self.branch_id, "theme.txt"))
+        with self.assertRaisesRegex(WorkspaceError, "conflicts"):
+            self.prepare("route.txt")
+        trial = self.prepare("theme.txt", "obsolete.txt")
+        self.assertEqual((trial / "theme.txt").read_text(), "dark\n")
+        self.assertEqual((trial / "project.txt").read_text(), "stable with hotfix\n")
+        self.assertEqual((trial / "route.txt").read_text(), "09:00\n")
+        self.assertFalse((trial / "obsolete.txt").exists())
+        self.assertFalse((trial / "assets/palette.txt").exists())
+        self.assertTrue((self.main / "obsolete.txt").exists())
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+        self.write(trial, "output/render.txt", "temporary output\n")
+        self.assertEqual(self.apply(), 2)
+        self.assertEqual((self.main / "theme.txt").read_text(), "dark\n")
+        self.assertEqual((self.main / "route.txt").read_text(), "09:00\n")
+        self.assertFalse((self.main / "output").exists())
+        self.assertFalse((self.main / "obsolete.txt").exists())
+        self.assertEqual(self.store.undo(self.project), 2)
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+        self.assertEqual((self.main / "obsolete.txt").read_text(), "old\n")
+        self.assertEqual((self.main / "project.txt").read_text(), "stable with hotfix\n")
+        branch = self.store.list_projects()[self.project]["branches"][self.branch_id]
+        self.assertFalse(branch["trial"]["applied"])
+
+    def test_binary_addition_and_permission_change_are_reversible(self):
+        (self.branch / "new").mkdir()
+        (self.branch / "new" / "pixels.bin").write_bytes(b"\x00\x01\xff")
+        (self.branch / "theme.txt").chmod(0o755)
+        original_mode = (self.main / "theme.txt").stat().st_mode & 0o777
+        self.prepare("new/pixels.bin", "theme.txt")
+        self.apply()
+        self.assertEqual((self.main / "new/pixels.bin").read_bytes(), b"\x00\x01\xff")
+        self.assertEqual((self.main / "theme.txt").stat().st_mode & 0o777, 0o755)
+        self.store.undo(self.project)
+        self.assertFalse((self.main / "new").exists())
+        self.assertEqual((self.main / "theme.txt").stat().st_mode & 0o777, original_mode)
+
+    def test_changed_main_requires_fresh_trial(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        self.write(self.main, "project.txt", "edited after trial\n")
+        with self.assertRaisesRegex(WorkspaceError, "Main changed"):
+            self.apply()
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+        self.store.discard_trial(self.project, self.branch_id)
+        self.prepare("theme.txt")
+        self.assertEqual(self.apply(), 1)
+
+    def test_trial_and_branch_edits_invalidate_preparation(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        trial = self.prepare("theme.txt")
+        self.write(trial, "project.txt", "edited in trial\n")
+        with self.assertRaisesRegex(WorkspaceError, "edited in the trial"):
+            self.apply()
+        self.write(trial, "project.txt", "stable\n")
+        self.write(self.branch, "theme.txt", "darker\n")
+        with self.assertRaisesRegex(WorkspaceError, "branch changed"):
+            self.apply()
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+    def test_selection_rejects_file_directory_collision(self):
+        (self.branch / "theme.txt").unlink()
+        self.write(self.branch, "theme.txt/folder-file.txt", "inside\n")
+        self.assertEqual({c.status for c in self.review().values()}, {"Conflict"})
+        with self.assertRaisesRegex(WorkspaceError, "conflicts"):
+            self.prepare("theme.txt")
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+    def test_undo_preserves_later_edits(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        self.apply()
+        self.write(self.main, "theme.txt", "manual edit\n")
+        with self.assertRaisesRegex(WorkspaceError, "newer changes"):
+            self.store.undo(self.project)
+        self.assertEqual((self.main / "theme.txt").read_text(), "manual edit\n")
+
+    def test_interrupted_integration_recovers_prior_files(self):
+        self.write(self.branch, "project.txt", "branch project\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("project.txt", "theme.txt")
+        original = self.store._write_change
+
+        def interrupted(root, path, expected, value, source):
+            if path == "theme.txt":
+                raise KeyboardInterrupt
+            return original(root, path, expected, value, source)
+
+        with patch.object(self.store, "_write_change", side_effect=interrupted):
+            with self.assertRaises(KeyboardInterrupt):
+                self.apply()
+        self.assertEqual((self.main / "project.txt").read_text(), "branch project\n")
+
+        restarted = Store(self.store.root)
+        self.assertTrue(restarted.list_projects()[self.project]["pending"])
+        restarted.recover(self.project)
+        self.assertEqual((self.main / "project.txt").read_text(), "stable\n")
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+        self.assertIsNone(restarted.list_projects()[self.project]["pending"])
+        self.assertEqual(restarted.apply(self.project, self.branch_id), 2)
+
+    def test_io_failure_rolls_back_without_losing_trial(self):
+        self.write(self.branch, "project.txt", "branch project\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("project.txt", "theme.txt")
+        original = self.store._write_change
+
+        def failed(root, path, expected, value, source):
+            if path == "theme.txt":
+                raise OSError("simulated disk error")
+            return original(root, path, expected, value, source)
+
+        with patch.object(self.store, "_write_change", side_effect=failed):
+            with self.assertRaisesRegex(WorkspaceError, "rolled back"):
+                self.apply()
+        self.assertEqual((self.main / "project.txt").read_text(), "stable\n")
+        self.assertIsNone(self.store.list_projects()[self.project]["pending"])
+        self.assertEqual(self.apply(), 2)
+
+    def test_recovery_refuses_to_overwrite_external_edit(self):
+        self.write(self.branch, "project.txt", "branch project\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("project.txt", "theme.txt")
+        with patch.object(self.store, "_write_change", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.apply()
+        self.write(self.main, "theme.txt", "external edit\n")
+        with self.assertRaisesRegex(WorkspaceError, "overwrite an external edit"):
+            self.store.recover(self.project)
+        self.assertEqual((self.main / "theme.txt").read_text(), "external edit\n")
+
+    def test_vcs_metadata_excluded_and_symbolic_links_rejected(self):
+        self.write(self.main, ".git/info", "repository metadata\n")
+        branch_id = self.store.create_branch(self.project, "Second")
+        self.assertFalse((self.store.branch_path(self.project, branch_id) / ".git").exists())
+        (self.branch / "pointer").symlink_to(self.main / "theme.txt")
+        with self.assertRaisesRegex(WorkspaceError, "Unsupported item"):
+            self.review()
+
+    def test_demo_combines_a_visual_change_with_an_independent_edit(self):
+        project, branch = create_demo(self.store)
+        sample = Path(self.store.list_projects()[project]["path"])
+        trial = self.store.prepare(project, branch, ["style.css"])
+        self.assertIn("North Ridge field guide", (trial / "index.html").read_text())
+        self.assertIn("#24332e", (trial / "style.css").read_text())
+        self.assertIn("#eaece6", (sample / "style.css").read_text())
+        self.assertFalse((trial / "palette.txt").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

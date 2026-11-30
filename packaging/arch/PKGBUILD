@@ -1,0 +1,44 @@
+pkgname=boughshift
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Branch project folders and test selected changes in an integration trial'
+arch=('any')
+url='https://github.com/opbsd/BoughshiftOS'
+depends=('python' 'pyside6' 'qt6-wayland' 'xdg-utils')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+checkdepends=('desktop-file-utils')
+source=('boughshift-source.tar.gz')
+sha256sums=("${BOUGHSHIFT_SOURCE_SHA256:?Run packaging/arch/build.sh to prepare the source archive}")
+
+prepare() {
+    cd boughshift-source
+    python - "$pkgver" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+from boughshift import __version__
+
+project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+if project["version"] != __version__ or __version__ != sys.argv[1]:
+    raise SystemExit("The Arch package, Python project and launcher versions must match.")
+PY
+}
+
+build() {
+    cd boughshift-source
+    python -m build --wheel --no-isolation
+}
+
+check() {
+    cd boughshift-source
+    python -m unittest discover -s tests -v
+    desktop-file-validate packaging/arch/io.github.opbsd.BoughshiftOS.desktop
+}
+
+package() {
+    cd boughshift-source
+    python -m installer --destdir="$pkgdir" dist/*.whl
+    install -Dm644 packaging/arch/io.github.opbsd.BoughshiftOS.desktop \
+        "$pkgdir/usr/share/applications/io.github.opbsd.BoughshiftOS.desktop"
+}

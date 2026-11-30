@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Boughshift
+GenericName=Project Integration
+Comment=Review and test selected changes from project branches
+Exec=boughshift
+Icon=folder-documents
+Terminal=false
+Categories=Development;
+Keywords=Branch;Changes;Trial;Project;
