@@ -112,6 +112,8 @@ done
     fi
     # A statically linked musl process loads its extensions as built-in modules.
     sed -i 's/^\*shared\*$/\*static\*/' Modules/Setup.stdlib
+    # Regenerate the Makefile and module table together before adjusting the Makefile.
+    make Makefile Modules/config.c
     # Link the shared HACL dependencies as archives to avoid duplicate objects.
     sed -Ei '/^MODULE_.*(LDFLAGS|DEPS)=/s/(LIBHACL_[A-Z0-9_]+)_LIB_SHARED/\1_LIB_STATIC/g' Makefile
     make -j"$jobs" python
