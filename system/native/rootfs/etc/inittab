@@ -1,0 +1,2 @@
+ttyS0::respawn:/bin/login -f boughshift
+::shutdown:/bin/sync

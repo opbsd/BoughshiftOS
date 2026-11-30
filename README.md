@@ -1,6 +1,11 @@
 # Boughshift OS
 
-Boughshift is a Linux desktop project built around **integration trials**. Create a
+Boughshift OS is an independent Linux distribution in development, built
+around **integration trials**. The first native preview builds its kernel and
+console runtime from upstream sources using Boughshift's own build and boot
+configuration. [Native preview build and UEFI VM instructions](system/native/README.md)
+
+In the workspace app, create a
 branch from a project folder, edit it with your regular tools, then select the
 changes you want to bring back. A trial opens as an ordinary folder that
 combines the *current* main project and exactly those selected changes. Open it
@@ -28,12 +33,6 @@ python -m venv .venv
 
 User data lives under `$XDG_DATA_HOME/boughshift`, defaulting to
 `~/.local/share/boughshift`. Use `--state-dir /path/to/data` for separate storage.
-
-On Arch Linux, you can also build a native package and launch Boughshift from
-the desktop application menu. [Arch package instructions](packaging/arch/README.md)
-
-The live image starts Plasma Wayland with Boughshift ready to try.
-[Live image build and VM instructions](system/archiso/README.md)
 
 ## Try the workflow
 
@@ -86,3 +85,6 @@ QT_QPA_PLATFORM=wayland python -m tools.check_desktop
 Run the desktop check in a Wayland session. It creates temporary projects and
 sends keyboard and mouse input to the window. Use `QT_QPA_PLATFORM=offscreen`
 to run the same checks without displaying a window.
+
+The earlier Arch-based desktop image is recorded in the
+[prototype checkpoint](docs/checkpoints/2026-11-30-live-image.md).

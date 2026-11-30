@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+"""Run the Field Notes trial on the native Boughshift console."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from boughshift.demo import create_demo
+from boughshift.workspace import Store
+
+
+def snapshot(folder):
+    return {path.name: path.read_bytes() for path in folder.iterdir()}
+
+
+def demo():
+    with TemporaryDirectory(prefix="boughshift-field-notes-") as directory:
+        store = Store(directory)
+        project, branch = create_demo(store)
+        main = Path(store.list_projects()[project]["path"])
+        original = snapshot(main)
+        branch_css = (store.branch_path(project, branch) / "style.css").read_bytes()
+        reviewed = {change.path: change.status for change in store.review(project, branch)}
+        if reviewed != {"palette.txt": "Added", "route.txt": "Conflict", "style.css": "Modified"}:
+            raise RuntimeError(f"Unexpected review: {reviewed}")
+
+        expected = {**original, "style.css": branch_css}
+        trial = store.prepare(project, branch, ["style.css"])
+        if snapshot(trial) != expected or snapshot(main) != original:
+            raise RuntimeError("The trial did not combine current Main with the selected stylesheet.")
+        print("Prepare: current Main headline and route, selected branch CSS.")
+
+        (trial / "build-output.txt").write_text("Temporary build output.\n", encoding="utf-8")
+        count = store.apply(project, branch)
+        if count != 1 or snapshot(main) != expected:
+            raise RuntimeError("Apply did not update exactly the reviewed file.")
+        print("Apply: only style.css changed in Main.")
+
+        count = store.undo(project)
+        if count != 1 or snapshot(main) != original:
+            raise RuntimeError("Undo did not restore the original Main files.")
+        print("Undo: original CSS restored. Main headline and route preserved.")
+        print("Field Notes passed.")
+
+
+if __name__ == "__main__":
+    demo()

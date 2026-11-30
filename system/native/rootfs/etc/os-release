@@ -1,0 +1,6 @@
+NAME="Boughshift OS"
+PRETTY_NAME="Boughshift OS Native Preview"
+ID=boughshift
+VERSION_ID=0.1.0
+VERSION="0.1.0 Native Preview"
+HOME_URL="https://github.com/opbsd/BoughshiftOS"

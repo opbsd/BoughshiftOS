@@ -2,11 +2,11 @@
 
 ## Start here
 
-**Stage:** The v0.1.0 workspace app is available in a Boughshift OS UEFI live image verified in QEMU.
+**Stage:** Independent x86-64 native preview. Boughshift now builds its base from upstream Linux, musl, BusyBox, and CPython sources.
 
-**Latest checkpoint:** [2026-11-30 · UEFI live image](docs/checkpoints/2026-11-30-live-image.md).
+**Latest checkpoint:** [2026-11-30 · Independent native base](docs/checkpoints/2026-11-30-native-base.md).
 
-**Next change:** Create a disposable realistic project fixture with binaries, nested paths and ignored metadata. Measure full-copy time and storage on the development filesystem and exercise integration with external edits and write failures before choosing an optimization.
+**Next change:** Complete native UEFI and integration trial verification, then assemble the graphical runtime from source. Use the existing workspace app and Field Notes workflow as the acceptance check.
 
 [Public GitHub repository](https://github.com/opbsd/BoughshiftOS)
 
@@ -17,6 +17,11 @@ Boughshift OS is a Linux distribution designed around projects and integration t
 For example, a game developer can test a lighting branch against the latest working build, bring across a shader and its textures, leave other experimental assets behind, and recover the previous files if needed. The product should also work for folders that have never used Git.
 
 File comparison and branching have established precedents. Boughshift's focus is the complete workflow for regular folders, especially testing a selected set of changes against current main before applying it. Judge new features by whether they make that workflow clearer, safer, or more useful. [Meld](https://meld.app/) · [BranchFS research](https://arxiv.org/abs/2602.08199)
+
+The owner chose an independent distribution with the upstream Linux kernel and
+Boughshift's own build and system configuration. The native image uses neither
+an Arch package base nor Linux From Scratch. The earlier Arch live image is a
+desktop prototype and a reference for the workflow.
 
 ## Desktop design brief
 
@@ -41,8 +46,8 @@ Study Dolphin for compact navigation, path visibility, and contextual controls. 
 - `boughshift/filesystem.py` owns file comparison, copies, checked paths, and durable writes.
 - `boughshift/demo.py` provides the Field Notes demo. `tests/` holds automated regression tests.
 - `tools/check_desktop.py` exercises the desktop workflow with Qt keyboard and mouse events.
-- [`packaging/arch/`](packaging/arch/README.md) contains the native package recipe, source snapshot builder, and desktop entry.
-- [`system/archiso/`](system/archiso/README.md) holds the x86-64 live image profile. `tools/build_live.sh` and `tools/run_live_vm.sh` build it and start an offline UEFI VM.
+- [`system/native/`](system/native/README.md) holds the native source lock, kernel and BusyBox configuration, and initramfs files. `tools/build_native.sh` builds the preview and `tools/run_native_vm.py` opens or checks its serial console.
+- [`packaging/arch/`](packaging/arch/README.md) and [`system/archiso/`](system/archiso/README.md) record the historical desktop prototype build.
 - `pyproject.toml` holds Python packaging and the launcher. [README.md](README.md) explains the public workflow.
 - `AGENTS.md` points to this roadmap. `docs/checkpoints/` holds dated records.
 
@@ -69,7 +74,7 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 **Acceptance:** A user can create a branch, select a subset of files, inspect the diff, open the trial, apply, and undo without losing track of the current project or destination. Verify on Wayland with mouse and keyboard. Capture actual screenshots of the file review and trial-ready states. The engine tests still pass.
 
-### Phase 2 · Arch package and bootable live image — verified
+### Phase 2 · Arch package and bootable live image — historical prototype
 
 1. The app builds from a committed source snapshot with Arch's Python packaging tools. The installed desktop entry and Field Notes workflow passed in an isolated pacman installation. See the [package checkpoint](docs/checkpoints/2026-11-30-arch-package.md).
 2. Use Archiso for an x86-64 UEFI live image. Start with a small Plasma Wayland session and a visible Boughshift entry point. Include a file manager, terminal, editor or browser for the demo, and working network and audio services. Reuse the base kernel, firmware, and session components.
@@ -77,7 +82,17 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 **Acceptance:** The ISO boots into the graphical session in QEMU. A clean guest runs the included demo without internet access and completes Prepare, Open, Apply, and Undo. Record the exact image checksum, UEFI test mode, and observed guest behavior before calling it bootable. [Archiso](https://wiki.archlinux.org/title/archiso) · [QEMU system emulation](https://www.qemu.org/docs/master/system/)
 
-### Phase 3 · Data integrity and realistic project sizes — next
+### Independent native base and desktop — current
+
+1. Build the x86-64 kernel and userspace from pinned upstream sources. Boot the
+   native initramfs through UEFI and run the Field Notes trial as a regular
+   user in an offline QEMU guest.
+2. Select a source-built graphical runtime for Python and Qt, then launch the
+   workspace app on Wayland. Verify selective Prepare, Open, Apply, and Undo.
+3. Establish native packaging and self-hosting milestones. Record which
+   toolchain components are supplied by the initial build host.
+
+### Phase 3 · Data integrity and realistic project sizes — planned
 
 1. Test the engine on disposable copies of realistic projects, including binaries, nested paths, ignored metadata, low disk space, and a project edited by another program. Measure runtime and storage for full copies before choosing an optimization. Evaluate reflinks where available and keep a regular copy fallback.
 2. Document and test supported file types and metadata. Improve exclusion controls, disk estimates, cancellation, and post-crash recovery where those tests show gaps. Treat symlink and file/directory collisions as explicit cases. Keep the rule that an unresolved conflict requires a user decision.
@@ -95,7 +110,7 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 ### Phase 5 · Updates, hardware, and release readiness — planned
 
-1. Decide how Boughshift-specific packages and images are released. Reuse Arch's signed distribution packages for the base. Establish signing and key handling for any Boughshift-hosted package feed and publish checksums alongside ISO artifacts.
+1. Define how Boughshift releases and updates its own packages and images. Establish signing and key handling for the package feed and publish checksums alongside ISO artifacts.
 2. Verify updating an installed system with persisted project data. Provide documented recovery, diagnostic collection with private paths omitted where practical, and a known way back to a usable session after a failed update.
 3. Audit licenses and attribution for shipped source, assets, and packages before making distribution claims. Document installation, use on real projects, and supported hardware. Bring the install and the core workflow through their checks on physical hardware before advertising that hardware as supported.
 4. Add automated app, package, and image checks where they remove repeated manual work. Track unresolved regressions and publish a release checklist and known limitations.
