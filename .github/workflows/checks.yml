@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Qt runtime libraries
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Install build and VM tools
@@ -63,6 +63,16 @@ jobs:
         run: |
           python3 tools/run_native_vm.py --check --log dist/native/qemu-serial.log \
               dist/native/boughshift-native-0.1.0-x86_64.iso
+      - name: Show build evidence
+        if: always()
+        run: |
+          cd dist/native
+          for file in build-info.txt SHA256SUMS boot-layout.txt qemu-serial.log; do
+              if [ -e "$file" ]; then printf '
+== %s
+' "$file"; cat "$file"; fi
+          done
+          qemu-system-x86_64 --version
       - uses: actions/upload-artifact@v4
         if: always()
         with:
