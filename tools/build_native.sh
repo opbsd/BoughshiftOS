@@ -81,6 +81,14 @@ fi
     make install
 )
 compiler="$work/musl/bin/musl-gcc"
+# Hosts with multiarch GCC report a glibc triplet, which CPython rejects for musl.
+python_compiler="$work/python-cc"
+cat > "$python_compiler" <<WRAPPER
+#!/bin/sh
+if [ "\$1" = --print-multiarch ]; then exit 0; fi
+exec "$compiler" "\$@"
+WRAPPER
+chmod 0755 "$python_compiler"
 uapi="-isystem $work/headers/include"
 
 busybox_make=(make -C "$busybox" "O=$work/busybox" "CC=$compiler" "EXTRA_CFLAGS=$uapi")
@@ -99,7 +107,7 @@ done
 (
     cd "$work/python"
     if [[ ! -s Makefile ]]; then
-        CC="$compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
+        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
             --prefix=/usr --disable-shared --disable-test-modules --without-ensurepip --with-pkg-config=no
     fi
     # A statically linked musl process loads its extensions as built-in modules.
@@ -113,6 +121,8 @@ rootfs="$(mktemp -d "$work/rootfs.XXXXXXXX")"
 media="$(mktemp -d "$work/media.XXXXXXXX")"
 trap 'rm -rf -- "$rootfs" "$media"' EXIT
 cp -a -- "$profile/rootfs/." "$rootfs/"
+# Keep guest permissions independent of the checkout's umask.
+chmod -R u=rwX,go=rX "$rootfs"
 mkdir -p "$rootfs/"{dev,proc,sys,tmp,home,root,usr/lib/python3.14/lib-dynload}
 mkdir -p "$rootfs/usr/lib/python3.14/site-packages/boughshift"
 "${busybox_make[@]}" "CONFIG_PREFIX=$rootfs" install
