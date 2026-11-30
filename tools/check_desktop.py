@@ -287,7 +287,7 @@ class DesktopWorkflow(unittest.TestCase):
         self.assertIsInstance(dialog, QMessageBox)
         yes = dialog.button(QMessageBox.StandardButton.Yes)
         yes.setFocus()
-        self.press(Qt.Key.Key_Space)
+        QTest.keyClick(yes, Qt.Key.Key_Space)
 
 
 if __name__ == "__main__":

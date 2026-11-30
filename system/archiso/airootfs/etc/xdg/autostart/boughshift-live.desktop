@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Boughshift
+Exec=boughshift
+OnlyShowIn=KDE;

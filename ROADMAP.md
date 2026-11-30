@@ -2,11 +2,11 @@
 
 ## Start here
 
-**Stage:** v0.1.0 desktop prototype. The Arch package and installed launcher are verified in an isolated installation.
+**Stage:** The v0.1.0 workspace app is available in a Boughshift OS UEFI live image verified in QEMU.
 
-**Latest checkpoint:** [2026-11-30 · Arch package and desktop launcher](docs/checkpoints/2026-11-30-arch-package.md).
+**Latest checkpoint:** [2026-11-30 · UEFI live image](docs/checkpoints/2026-11-30-live-image.md).
 
-**Next change:** Create the x86-64 UEFI Archiso profile with a Plasma Wayland session and the tested Boughshift package. Build the image in a disposable Arch VM, then boot it in QEMU and run Field Notes without network access.
+**Next change:** Create a disposable realistic project fixture with binaries, nested paths and ignored metadata. Measure full-copy time and storage on the development filesystem and exercise integration with external edits and write failures before choosing an optimization.
 
 [Public GitHub repository](https://github.com/opbsd/BoughshiftOS)
 
@@ -42,12 +42,13 @@ Study Dolphin for compact navigation, path visibility, and contextual controls. 
 - `boughshift/demo.py` provides the Field Notes demo. `tests/` holds automated regression tests.
 - `tools/check_desktop.py` exercises the desktop workflow with Qt keyboard and mouse events.
 - [`packaging/arch/`](packaging/arch/README.md) contains the native package recipe, source snapshot builder, and desktop entry.
+- [`system/archiso/`](system/archiso/README.md) holds the x86-64 live image profile. `tools/build_live.sh` and `tools/run_live_vm.sh` build it and start an offline UEFI VM.
 - `pyproject.toml` holds Python packaging and the launcher. [README.md](README.md) explains the public workflow.
 - `AGENTS.md` points to this roadmap. `docs/checkpoints/` holds dated records.
 
 ### Add as the work needs them
 
-- `system/archiso/` for the live image profile and package list. `system/session/` for session defaults and desktop integration files when they are needed.
+- `system/session/` for reusable session defaults and desktop integration files when they are needed.
 - `system/installer/` for the installer's configuration and Boughshift-specific integration.
 - Extend `tools/` with repeatable build and VM checks. Keep image files, VM disks, generated screenshots, local project data, and keys out of source control. Store release artifacts and test evidence in their appropriate release or local locations.
 
@@ -68,7 +69,7 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 **Acceptance:** A user can create a branch, select a subset of files, inspect the diff, open the trial, apply, and undo without losing track of the current project or destination. Verify on Wayland with mouse and keyboard. Capture actual screenshots of the file review and trial-ready states. The engine tests still pass.
 
-### Phase 2 · Arch package and bootable live image — in progress
+### Phase 2 · Arch package and bootable live image — verified
 
 1. The app builds from a committed source snapshot with Arch's Python packaging tools. The installed desktop entry and Field Notes workflow passed in an isolated pacman installation. See the [package checkpoint](docs/checkpoints/2026-11-30-arch-package.md).
 2. Use Archiso for an x86-64 UEFI live image. Start with a small Plasma Wayland session and a visible Boughshift entry point. Include a file manager, terminal, editor or browser for the demo, and working network and audio services. Reuse the base kernel, firmware, and session components.
@@ -76,7 +77,7 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 **Acceptance:** The ISO boots into the graphical session in QEMU. A clean guest runs the included demo without internet access and completes Prepare, Open, Apply, and Undo. Record the exact image checksum, UEFI test mode, and observed guest behavior before calling it bootable. [Archiso](https://wiki.archlinux.org/title/archiso) · [QEMU system emulation](https://www.qemu.org/docs/master/system/)
 
-### Phase 3 · Data integrity and realistic project sizes — planned
+### Phase 3 · Data integrity and realistic project sizes — next
 
 1. Test the engine on disposable copies of realistic projects, including binaries, nested paths, ignored metadata, low disk space, and a project edited by another program. Measure runtime and storage for full copies before choosing an optimization. Evaluate reflinks where available and keep a regular copy fallback.
 2. Document and test supported file types and metadata. Improve exclusion controls, disk estimates, cancellation, and post-crash recovery where those tests show gaps. Treat symlink and file/directory collisions as explicit cases. Keep the rule that an unresolved conflict requires a user decision.

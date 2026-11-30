@@ -32,6 +32,9 @@ User data lives under `$XDG_DATA_HOME/boughshift`, defaulting to
 On Arch Linux, you can also build a native package and launch Boughshift from
 the desktop application menu. [Arch package instructions](packaging/arch/README.md)
 
+The live image starts Plasma Wayland with Boughshift ready to try.
+[Live image build and VM instructions](system/archiso/README.md)
+
 ## Try the workflow
 
 1. Click **Load Sample Project** and check `style.css` in **Branch changes**.
