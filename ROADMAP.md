@@ -2,11 +2,11 @@
 
 ## Start here
 
-**Stage:** v0.1.0 desktop prototype. The native desktop redesign is verified on KDE/Wayland.
+**Stage:** v0.1.0 desktop prototype. The Arch package and installed launcher are verified in an isolated installation.
 
-**Latest checkpoint:** [2026-11-30 · Native desktop workflow](docs/checkpoints/2026-11-30-native-desktop.md).
+**Latest checkpoint:** [2026-11-30 · Arch package and desktop launcher](docs/checkpoints/2026-11-30-arch-package.md).
 
-**Next change:** Package the desktop app for Arch Linux. Build and install a package from a clean source snapshot, add a desktop entry, and repeat the Field Notes workflow from the installed launcher before adding the package to the Archiso profile.
+**Next change:** Create the x86-64 UEFI Archiso profile with a Plasma Wayland session and the tested Boughshift package. Build the image in a disposable Arch VM, then boot it in QEMU and run Field Notes without network access.
 
 [Public GitHub repository](https://github.com/opbsd/BoughshiftOS)
 
@@ -41,12 +41,12 @@ Study Dolphin for compact navigation, path visibility, and contextual controls. 
 - `boughshift/filesystem.py` owns file comparison, copies, checked paths, and durable writes.
 - `boughshift/demo.py` provides the Field Notes demo. `tests/` holds automated regression tests.
 - `tools/check_desktop.py` exercises the desktop workflow with Qt keyboard and mouse events.
+- [`packaging/arch/`](packaging/arch/README.md) contains the native package recipe, source snapshot builder, and desktop entry.
 - `pyproject.toml` holds Python packaging and the launcher. [README.md](README.md) explains the public workflow.
 - `AGENTS.md` points to this roadmap. `docs/checkpoints/` holds dated records.
 
 ### Add as the work needs them
 
-- `packaging/arch/` for the PKGBUILD, launcher metadata, and packaging instructions.
 - `system/archiso/` for the live image profile and package list. `system/session/` for session defaults and desktop integration files when they are needed.
 - `system/installer/` for the installer's configuration and Boughshift-specific integration.
 - Extend `tools/` with repeatable build and VM checks. Keep image files, VM disks, generated screenshots, local project data, and keys out of source control. Store release artifacts and test evidence in their appropriate release or local locations.
@@ -68,9 +68,9 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 **Acceptance:** A user can create a branch, select a subset of files, inspect the diff, open the trial, apply, and undo without losing track of the current project or destination. Verify on Wayland with mouse and keyboard. Capture actual screenshots of the file review and trial-ready states. The engine tests still pass.
 
-### Phase 2 · Arch package and bootable live image — next
+### Phase 2 · Arch package and bootable live image — in progress
 
-1. Package the app from a clean checkout with the native Arch build tools. Install a desktop entry and runtime dependencies. Keep source and version metadata consistent with Python packaging.
+1. The app builds from a committed source snapshot with Arch's Python packaging tools. The installed desktop entry and Field Notes workflow passed in an isolated pacman installation. See the [package checkpoint](docs/checkpoints/2026-11-30-arch-package.md).
 2. Use Archiso for an x86-64 UEFI live image. Start with a small Plasma Wayland session and a visible Boughshift entry point. Include a file manager, terminal, editor or browser for the demo, and working network and audio services. Reuse the base kernel, firmware, and session components.
 3. Build the image from recorded inputs. Keep the build command, package manifest, and checksum with the build results. Use QEMU with UEFI firmware and, where available, KVM. The live session should use a normal user for daily work.
 
