@@ -55,7 +55,8 @@ deletions and conflicts. The **Trial** menu contains discard, undo and recovery.
 
 - Main, branch and trial files are compared by content and ordinary permission
   bits. The original branch snapshot distinguishes a main-only edit from a
-  genuine conflict. Text diffs support UTF-8 files up to 128 KiB. Binary files
+  genuine conflict. Applying a file moves that snapshot forward for its branch,
+  so you can keep editing the same file and apply it again. Text diffs support UTF-8 files up to 128 KiB. Binary files
   can be selected and integrated as whole files.
 - A trial stays available until you discard it. Apply rechecks main and the
   selected branch files. Edits to existing reviewed files in the trial require

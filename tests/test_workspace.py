@@ -1,10 +1,11 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from boughshift.demo import create_demo
-from boughshift.filesystem import WorkspaceError
+from boughshift.filesystem import WorkspaceError, read_json, write_json
 from boughshift.workspace import Store
 
 
@@ -135,10 +136,10 @@ class WorkspaceTests(unittest.TestCase):
         self.prepare("project.txt", "theme.txt")
         original = self.store._write_change
 
-        def interrupted(root, path, expected, value, source):
+        def interrupted(root, path, *args):
             if path == "theme.txt":
                 raise KeyboardInterrupt
-            return original(root, path, expected, value, source)
+            return original(root, path, *args)
 
         with patch.object(self.store, "_write_change", side_effect=interrupted):
             with self.assertRaises(KeyboardInterrupt):
@@ -159,10 +160,10 @@ class WorkspaceTests(unittest.TestCase):
         self.prepare("project.txt", "theme.txt")
         original = self.store._write_change
 
-        def failed(root, path, expected, value, source):
+        def failed(root, path, *args):
             if path == "theme.txt":
                 raise OSError("simulated disk error")
-            return original(root, path, expected, value, source)
+            return original(root, path, *args)
 
         with patch.object(self.store, "_write_change", side_effect=failed):
             with self.assertRaisesRegex(WorkspaceError, "rolled back"):
@@ -182,6 +183,85 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(WorkspaceError, "overwrite an external edit"):
             self.store.recover(self.project)
         self.assertEqual((self.main / "theme.txt").read_text(), "external edit\n")
+
+    def test_branch_can_keep_editing_an_applied_file(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        (self.branch / "obsolete.txt").unlink()
+        self.prepare("theme.txt", "obsolete.txt")
+        self.apply()
+        self.store.discard_trial(self.project, self.branch_id)
+        self.assertEqual(self.review(), {})
+
+        self.write(self.branch, "theme.txt", "darker\n")
+        self.write(self.branch, "obsolete.txt", "returned\n")
+        self.assertEqual({name: entry.status for name, entry in self.review().items()},
+                         {"obsolete.txt": "Added", "theme.txt": "Modified"})
+        self.prepare("theme.txt")
+        self.apply()
+        self.assertEqual((self.main / "theme.txt").read_text(), "darker\n")
+        self.store.undo(self.project)
+        self.assertEqual((self.main / "theme.txt").read_text(), "dark\n")
+        self.assertEqual(self.review()["theme.txt"].status, "Modified")
+
+        self.write(self.main, "theme.txt", "edited in main\n")
+        self.assertEqual(self.review()["theme.txt"].status, "Conflict")
+
+    def test_undo_restores_the_review_of_the_source_branch(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        self.apply()
+        self.store.undo(self.project)
+        self.assertEqual({name: entry.status for name, entry in self.review().items()},
+                         {"theme.txt": "Modified"})
+        restarted = Store(self.store.root)
+        self.assertEqual(restarted.apply(self.project, self.branch_id), 1)
+
+    def test_undo_accepts_an_integration_without_a_recorded_branch(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        self.apply()
+        last = self.store.list_projects()[self.project]["last"]
+        path = self.store.data / self.project / last / "journal.json"
+        journal = read_json(path)
+        del journal["branch_id"], journal["base"]
+        write_json(path, journal)
+        self.assertEqual(self.store.undo(self.project), 1)
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+    def test_recovery_after_a_kill_removes_partial_copies(self):
+        self.write(self.branch, "assets/deep/palette.txt", "mint\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("assets/deep/palette.txt", "theme.txt")
+        # A child process dies in the middle of the second write, without Python cleanup.
+        child = os.fork()
+        if child == 0:
+            replace = os.replace
+
+            def killed(source, target):
+                if Path(target) == self.main / "theme.txt":
+                    os._exit(9)
+                replace(source, target)
+
+            os.replace = killed
+            try:
+                self.apply()
+            finally:
+                os._exit(1)
+        self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), 9)
+        self.assertTrue(list(self.main.glob(".boughshift-*")))
+        self.write(self.main, ".boughshift-notes", "unrelated\n")
+
+        restarted = Store(self.store.root)
+        restarted.recover(self.project)
+        self.assertEqual([path.name for path in self.main.glob(".boughshift-*")], [".boughshift-notes"])
+        self.assertFalse((self.main / "assets").exists())
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+    def test_long_folder_name_can_be_registered(self):
+        folder = self.main.parent / ("n" * 150)
+        folder.mkdir()
+        project = self.store.register(folder)
+        self.assertEqual(self.store.list_projects()[project]["name"], "n" * 100)
 
     def test_vcs_metadata_excluded_and_symbolic_links_rejected(self):
         self.write(self.main, ".git/info", "repository metadata\n")

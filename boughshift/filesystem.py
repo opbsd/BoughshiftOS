@@ -115,12 +115,12 @@ def make_parents(path):
         sync_directory(folder.parent)
 
 
-def copy_file(source, destination, expected, *, durable=False):
+def copy_file(source, destination, expected, *, durable=False, prefix=".boughshift-"):
     if durable:
         make_parents(destination.parent)
     else:
         destination.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(prefix=".boughshift-", dir=destination.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=prefix, dir=destination.parent)
     try:
         with os.fdopen(descriptor, "wb") as output:
             if _read_file(source, output) != expected:
