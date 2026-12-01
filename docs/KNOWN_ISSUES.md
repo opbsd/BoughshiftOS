@@ -74,7 +74,7 @@ P12-T02 cover release evidence, signing and security updates.
 
 ### BSH-003
 
-**Medium · Confirmed bug · Open · ISO reproducibility**\
+**Medium · Fix verified locally · Integration open · ISO reproducibility**\
 Two CI runs on the same source tree produced distinct ISO digests. Both
 artifacts pass their recorded checksums. The extracted EFI images are
 identical. Only 26 bytes differ in directory and Rock Ridge timestamp
@@ -82,17 +82,21 @@ records. The primary volume creation and modification times already match.
 The [P01-T01 controls](checkpoints/2026-12-01-native-reproducibility.md#clock-only-iso-control)
 confirmed clock-dependent ISO directory and Rock Ridge timestamps and
 UID/GID-dependent Rock Ridge ownership with an unchanged EFI payload.
-Normalization is P01-T02.
+P01-T02 normalizes both. Fixed-payload repacks and clean builds matched under
+clock and UID/GID changes on one Ubuntu host. See the
+[normalization checkpoint](checkpoints/2026-12-01-native-normalization.md).
 
 ### BSH-004
 
-**Medium · Confirmed bug · Open · Initramfs reproducibility**\
+**Medium · Fix verified locally · Integration open · Initramfs reproducibility**\
 Two clean builds of the frozen baseline at different work paths produced
 different initramfs payloads. The archives agree on entry order, owners,
 modes and times. The stripped static CPython executable contains the
 absolute build prefix, which accounts for the changed archive content.
 See the [P01-T01 comparison](checkpoints/2026-12-01-native-reproducibility.md#work-path-variation-in-the-clean-pair).
-Resolution is P01-T02.
+P01-T02 configures CPython by relative path and rejects executables that
+contain the work path. Builds at paths of different lengths matched. See the
+[normalization checkpoint](checkpoints/2026-12-01-native-normalization.md).
 
 ### BSH-005
 
@@ -103,6 +107,9 @@ directories, a musl patched marker and the CPython Makefile. A changed input
 can therefore be verified on download yet skipped by the reused work tree.
 Use a fresh build directory after changing inputs. P01-T03 owns an isolated
 cold, warm and changed-input before/after test and the invalidation policy.
+One instance is confirmed. A work tree configured by the builder before
+P01-T02 keeps absolute CPython paths, and the new executable check stops the
+build instead of packaging it.
 
 ### BSH-006
 
@@ -147,6 +154,16 @@ musl/GCC target falls outside its upstream supported tiers. The ISO boots as
 UEFI optical media. xorriso warns the outer tree lacks `/EFI/BOOT`, which
 matters for file-copy USB workflows. Qualify runtime scope in P01-T06 and
 P01-T09, and media and physical boot in P11-T01.
+
+### BSH-024
+
+**Low · Fix verified locally · Integration open · Build reproducibility**\
+BusyBox formats its build timestamp with local time, so the host time zone
+changed the version banner even with a fixed `SOURCE_DATE_EPOCH`. A build with
+`TZ=Europe/Rome` differed from a `TZ=UTC` build by 4 initramfs bytes in
+`bin/busybox`. The build script now exports `TZ=UTC`, and a build called with
+`TZ=Europe/Rome` matched the others. See the
+[final candidate](checkpoints/2026-12-01-native-normalization.md#final-candidate).
 
 ## Workspace
 

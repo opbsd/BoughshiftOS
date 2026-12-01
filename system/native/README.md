@@ -29,6 +29,10 @@ report. Set `JOBS` to control compilation parallelism. Downloaded sources are
 cached under `${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources`, and the
 default build directory is `build/native/`.
 
+The build stops if a guest executable contains its work path. A build directory
+made by an older builder can trigger this. Choose a new one with
+`BOUGHSHIFT_NATIVE_BUILD_DIR`, or remove the old directory, and build again.
+
 The host provides the compiler and build tools. Both guest executables are
 linked statically against musl built from the locked source. The build checks
 that neither executable has an ELF interpreter or dynamic library

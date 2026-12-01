@@ -130,6 +130,10 @@ done
   `xorriso -indev IMAGE -find / -exec report_lba --` to identify payload
   extents.
 
+Use work paths of different lengths and different caller time zones when
+checking independence from the environment. `out/kernel.config` records the
+work path and is outside the image.
+
 Record path, clock and UID/GID variations separately. To examine UID/GID at
 one absolute work path, preserve the first run's artifacts and move its work
 and output directories away before repeating the build there under the

@@ -13,10 +13,14 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   same host tools. The comparison traced work-path differences to CPython
   inside the initramfs and isolated clock and UID/GID differences in ISO
   metadata. See the [build comparison checkpoint](../checkpoints/2026-12-01-native-reproducibility.md).
-- **P01-T02 — TODO.** Normalize the demonstrated outer ISO timestamps and
-  Rock Ridge ownership. Make the static CPython executable independent of its
-  work path and verify repeatability and bootability across all four stages.
-  Depends on P01-T01.
+- **P01-T02 — VERIFIED.** The builder normalizes outer ISO timestamps and Rock
+  Ridge ownership, and the static CPython executable no longer contains its
+  work path. Clean builds on one Ubuntu 24.04 WSL host matched at all four
+  stages and booted through UEFI and Field Notes. A variation build found a
+  time zone dependency, [BSH-024](../KNOWN_ISSUES.md#bsh-024), which was also
+  fixed and retested.
+  See the [normalization checkpoint](../checkpoints/2026-12-01-native-normalization.md).
+  Integration into `main` awaits owner review. Depends on P01-T01.
 - **P01-T03 — TODO.** Define clean fallback and build tree invalidation for
   changes to source, patch, configure inputs and toolchain. Verify cold, warm,
   changed-input and interrupted runs. Keep the checksum-verified download cache.

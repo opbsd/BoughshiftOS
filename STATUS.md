@@ -1,22 +1,25 @@
 # BoughshiftOS status
 
-**Engineering status as of** · 2026-12-01T14:29:24Z\
+**Engineering status as of** · 2026-12-01T20:58:00Z\
 **Verified build source** · Frozen `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M01 · Trace and reproduce the preview\
-**Next actionable task** · P01-T02 · TODO\
-**Last completed task** · P01-T01 · Compare clean native builds\
-**Latest engineering checkpoint** · [2026-12-01 · Native clean-build comparison](docs/checkpoints/2026-12-01-native-reproducibility.md)\
+**Next actionable task** · P01-T03 · TODO\
+**Last completed task** · P01-T02 · Normalize the native build (awaiting integration)\
+**Latest engineering checkpoint** · [2026-12-01 · Native build normalization](docs/checkpoints/2026-12-01-native-normalization.md)\
 **Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
 
 ## Next actionable task
 
-Start [P01-T02](docs/phases/01-independent-core.md#milestone-p01-m01--trace-and-reproduce-the-preview).
-Use the fixed-payload xorriso control from the checkpoint to normalize ISO
-directory times and Rock Ridge ownership. Remove the absolute work path from
-the stripped static CPython executable. Repeat the
-[four-stage comparison](docs/TESTING.md#reproducibility) and UEFI checks
-before marking the build reproducible. Recheck Git and overlapping work first.
+P01-T02 is on `shonnino/p01-t02-reproducibility` at base
+`65e6658a141cfa809997217f9374b871af6f0129` and awaits review and merge by the
+owner. The tested builder is `tools/build_native.sh` blob `57f166fb`.
+
+Start
+[P01-T03](docs/phases/01-independent-core.md#milestone-p01-m01--trace-and-reproduce-the-preview)
+with an isolated cold, warm and changed-input build. The stale CPython
+Makefile case is recorded in the checkpoint. Recheck Git and overlapping
+work first.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -30,10 +33,10 @@ the persisted catalog and transaction fields in `Store`.
 - MIT is selected for the original project code and documentation.
   Adoption awaits authority for the existing contributor work in P00-T07.
   P12-T01 tracks upstream attribution and source distribution obligations.
-- Native ISO reproducibility remains open. Confirmed differences originate
-  in the static CPython build path, outer ISO directory timestamps and
-  Rock Ridge ownership. Physical boot, Secure Boot, the native graphical
-  desktop and installation remain unverified.
+- The native image was reproducible across clean builds on one Ubuntu
+  24.04 WSL host. Other hosts and toolchains remain open. Physical boot,
+  Secure Boot, the native graphical desktop and installation remain
+  unverified.
 
 ## Relevant decisions
 
@@ -46,6 +49,12 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- Two clean builds of the P01-T02 candidate matched at all four stages on
+  Ubuntu 24.04 WSL. Both passed their checksums and the QEMU/KVM/OVMF
+  UID 1000 Field Notes check. A longer-path, UID/GID 1001, 12-job,
+  `TZ=Europe/Rome` build of the final candidate also matched and booted. Engine
+  tests passed (27). See the
+  [normalization checkpoint](docs/checkpoints/2026-12-01-native-normalization.md).
 - Two clean builds from the frozen source passed their ISO checksums and
   the QEMU/OVMF UEFI and UID 1000 Field Notes check. Kernel, initramfs,
   EFI and ISO digests differed. The

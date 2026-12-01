@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 022
-export LC_ALL=C
+export LC_ALL=C TZ=UTC
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795996800}"
 export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %T UTC')"
 export KBUILD_BUILD_USER=boughshift KBUILD_BUILD_HOST=builder KBUILD_BUILD_VERSION=1
@@ -121,7 +121,8 @@ check_config "$profile/busybox.config" "$work/busybox/.config"
 (
     cd "$work/python"
     if [[ ! -s Makefile ]]; then
-        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
+        # CPython embeds this path in source file names and its VPATH default.
+        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "../sources/${python##*/}/configure" \
             --prefix=/usr --disable-shared --disable-test-modules --without-ensurepip --with-pkg-config=no
     fi
     # A statically linked musl process loads its extensions as built-in modules.
@@ -148,6 +149,10 @@ strip --strip-unneeded "$rootfs/usr/bin/python3"
 for binary in "$rootfs/bin/busybox" "$rootfs/usr/bin/python3"; do
     if readelf -lWd "$binary" | grep -E 'INTERP|\(NEEDED\)'; then
         printf 'Unexpected dynamic link in %s\n' "$binary" >&2
+        exit 1
+    fi
+    if grep -qaF -- "$work" "$binary"; then
+        printf 'Build path found in %s\n' "$binary" >&2
         exit 1
     fi
 done
@@ -183,8 +188,10 @@ mkfs.fat --invariant -F 16 -n BOUGHSHIFT -C "$efi_image" "$efi_kib"
 mmd -i "$efi_image" ::/EFI ::/EFI/BOOT
 mcopy -i "$efi_image" "$kernel_image" ::/EFI/BOOT/BOOTX64.EFI
 name=boughshift-native-0.1.0-x86_64.iso
+iso_date="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M%S00')"
 temporary_image="$(mktemp "$output/.image.XXXXXXXX")"
-xorriso -as mkisofs -R -V BOUGHSHIFT -e efi.img -no-emul-boot \
+xorriso -as mkisofs -R -V BOUGHSHIFT -uid 0 -gid 0 --set_all_file_dates "$iso_date" \
+    -e efi.img -no-emul-boot \
     -o "$temporary_image" "$media"
 xorriso -indev "$temporary_image" -report_el_torito plain > "$output/boot-layout.txt"
 mv -- "$temporary_image" "$output/$name"
