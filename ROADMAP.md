@@ -4,9 +4,9 @@
 
 **Stage:** Independent x86-64 native preview. Boughshift now builds its base from upstream Linux, musl, BusyBox, and CPython sources.
 
-**Latest checkpoint:** [2026-11-30 · Independent native base](docs/checkpoints/2026-11-30-native-base.md).
+**Latest checkpoint:** [2026-11-30 · Native UEFI verification](docs/checkpoints/2026-11-30-native-verification.md).
 
-**Next change:** Complete native UEFI and integration trial verification, then assemble the graphical runtime from source. Use the existing workspace app and Field Notes workflow as the acceptance check.
+**Next change:** Choose the source-built graphical runtime and record its dependency set and build order. Keep the native serial check passing at each step. Use the existing workspace app and Field Notes workflow as the acceptance check.
 
 [Public GitHub repository](https://github.com/opbsd/BoughshiftOS)
 
@@ -48,6 +48,7 @@ Study Dolphin for compact navigation, path visibility, and contextual controls. 
 - `tools/check_desktop.py` exercises the desktop workflow with Qt keyboard and mouse events.
 - [`system/native/`](system/native/README.md) holds the native source lock, kernel and BusyBox configuration, and initramfs files. `tools/build_native.sh` builds the preview and `tools/run_native_vm.py` opens or checks its serial console.
 - [`packaging/arch/`](packaging/arch/README.md) and [`system/archiso/`](system/archiso/README.md) record the historical desktop prototype build.
+- `.github/workflows/checks.yml` runs the engine tests, the desktop checks, and the native build and UEFI check.
 - `pyproject.toml` holds Python packaging and the launcher. [README.md](README.md) explains the public workflow.
 - `AGENTS.md` points to this roadmap. `docs/checkpoints/` holds dated records.
 
@@ -84,9 +85,10 @@ The prototype registers folders, creates a branch copy, shows changed files, mak
 
 ### Independent native base and desktop — current
 
-1. Build the x86-64 kernel and userspace from pinned upstream sources. Boot the
-   native initramfs through UEFI and run the Field Notes trial as a regular
-   user in an offline QEMU guest.
+1. Verified: Build the x86-64 kernel and userspace from pinned upstream sources.
+   Boot the native initramfs through UEFI and run the Field Notes trial as a
+   regular user in an offline QEMU guest. See the
+   [verification checkpoint](docs/checkpoints/2026-11-30-native-verification.md).
 2. Select a source-built graphical runtime for Python and Qt, then launch the
    workspace app on Wayland. Verify selective Prepare, Open, Apply, and Undo.
 3. Establish native packaging and self-hosting milestones. Record which

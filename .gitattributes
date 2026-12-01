@@ -1,0 +1,2 @@
+# Linux image inputs keep LF line endings on every checkout.
+* text=auto eol=lf

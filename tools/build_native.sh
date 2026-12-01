@@ -57,6 +57,22 @@ unpack() {
         rmdir -- "$stage"
     fi
 }
+
+# Kconfig drops options with unmet dependencies without reporting them.
+check_config() {
+    local requested="$1" resolved="$2" option missing=0
+    while IFS= read -r option; do
+        [[ $option == CONFIG_* ]] || continue
+        if ! grep -qxF -- "$option" "$resolved"; then
+            printf 'Requested option is missing from %s: %s
+' "$resolved" "$option" >&2
+            grep -E "^(# )?${option%%=*}[= ]" "$resolved" >&2 || true
+            missing=1
+        fi
+    done < "$requested"
+    return "$missing"
+}
+
 unpack linux-6.18.66.tar.xz linux-6.18.66
 unpack musl-1.2.6.tar.gz musl-1.2.6
 unpack busybox-1.38.0.tar.bz2 busybox-1.38.0
@@ -81,6 +97,14 @@ fi
     make install
 )
 compiler="$work/musl/bin/musl-gcc"
+# Hosts with multiarch GCC report a glibc triplet, which CPython rejects for musl.
+python_compiler="$work/python-cc"
+cat > "$python_compiler" <<WRAPPER
+#!/bin/sh
+if [ "\$1" = --print-multiarch ]; then exit 0; fi
+exec "$compiler" "\$@"
+WRAPPER
+chmod 0755 "$python_compiler"
 uapi="-isystem $work/headers/include"
 
 busybox_make=(make -C "$busybox" "O=$work/busybox" "CC=$compiler" "EXTRA_CFLAGS=$uapi")
@@ -91,19 +115,19 @@ while IFS='=' read -r symbol _value; do
 done < "$profile/busybox.config"
 "$linux/scripts/config" --file "$work/busybox/.config" "${busybox_options[@]}"
 "${busybox_make[@]}" oldconfig </dev/null
-for option in STATIC ASH INIT LOGIN MOUNT INSTALL_APPLET_SYMLINKS; do
-    grep -qx "CONFIG_${option}=y" "$work/busybox/.config"
-done
+check_config "$profile/busybox.config" "$work/busybox/.config"
 "${busybox_make[@]}" -j"$jobs"
 
 (
     cd "$work/python"
     if [[ ! -s Makefile ]]; then
-        CC="$compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
+        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
             --prefix=/usr --disable-shared --disable-test-modules --without-ensurepip --with-pkg-config=no
     fi
     # A statically linked musl process loads its extensions as built-in modules.
     sed -i 's/^\*shared\*$/\*static\*/' Modules/Setup.stdlib
+    # Regenerate the Makefile and module table together before adjusting the Makefile.
+    make Makefile Modules/config.c
     # Link the shared HACL dependencies as archives to avoid duplicate objects.
     sed -Ei '/^MODULE_.*(LDFLAGS|DEPS)=/s/(LIBHACL_[A-Z0-9_]+)_LIB_SHARED/\1_LIB_STATIC/g' Makefile
     make -j"$jobs" python
@@ -113,6 +137,8 @@ rootfs="$(mktemp -d "$work/rootfs.XXXXXXXX")"
 media="$(mktemp -d "$work/media.XXXXXXXX")"
 trap 'rm -rf -- "$rootfs" "$media"' EXIT
 cp -a -- "$profile/rootfs/." "$rootfs/"
+# Keep guest permissions independent of the checkout's umask.
+chmod -R u=rwX,go=rX "$rootfs"
 mkdir -p "$rootfs/"{dev,proc,sys,tmp,home,root,usr/lib/python3.14/lib-dynload}
 mkdir -p "$rootfs/usr/lib/python3.14/site-packages/boughshift"
 "${busybox_make[@]}" "CONFIG_PREFIX=$rootfs" install
@@ -146,9 +172,7 @@ install -Dm0644 "$profile/sources.lock" "$rootfs/usr/share/boughshift/sources.lo
     --set-str INITRAMFS_SOURCE "$rootfs $profile/devices.list" \
     --set-val INITRAMFS_ROOT_UID "$(id -u)" --set-val INITRAMFS_ROOT_GID "$(id -g)"
 "${kernel[@]}" olddefconfig
-for option in EFI_STUB BLK_DEV_INITRD BINFMT_SCRIPT DEVTMPFS SERIAL_8250_CONSOLE FILE_LOCKING; do
-    grep -qx "CONFIG_${option}=y" "$work/kernel/.config"
-done
+check_config "$profile/kernel.config" "$work/kernel/.config"
 "${kernel[@]}" -j"$jobs" bzImage
 
 kernel_image="$work/kernel/arch/x86/boot/bzImage"

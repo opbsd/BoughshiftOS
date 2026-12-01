@@ -112,7 +112,7 @@ class Store:
                     return project_id
             project_id = _identifier()
             catalog["projects"][project_id] = {
-                "name": _label(name or root.name),
+                "name": _label(name or root.name[:100]),
                 "path": str(root),
                 "branches": {},
                 "pending": None,
@@ -173,18 +173,23 @@ class Store:
             self._save(catalog)
             return branch_id
 
-    def _review(self, root, location):
+    @staticmethod
+    def _base(branch, location):
+        """Return the branch snapshot updated with the files it has already applied."""
+        base = read_json(location / "base.json") | branch.get("applied_base", {})
+        return {path: value for path, value in base.items() if value is not None}
+
+    def _review(self, root, branch, location):
         current = self._main(root)
-        branch = walk_tree(location / "files")
-        base = read_json(location / "base.json")
-        return current, review_changes(base, current, branch)
+        files = walk_tree(location / "files")
+        return current, review_changes(self._base(branch, location), current, files)
 
     def review(self, project_id, branch_id):
         with self._locked() as catalog:
             project, root, directory = self._project(catalog, project_id)
             self._ready(project)
-            _, location = self._branch(project, directory, branch_id)
-            _, changes = self._review(root, location)
+            branch, location = self._branch(project, directory, branch_id)
+            _, changes = self._review(root, branch, location)
             return changes
 
     def diff(self, project_id, branch_id, relative):
@@ -224,7 +229,7 @@ class Store:
             branch, location = self._branch(project, directory, branch_id)
             if branch["trial"]:
                 raise WorkspaceError("Discard the existing trial before preparing a new one.")
-            current, changes = self._review(root, location)
+            current, changes = self._review(root, branch, location)
             eligible = {change.path: change for change in changes if change.selectable}
             if set(selected) - eligible.keys():
                 raise WorkspaceError("The selection has changed or contains conflicts. Refresh the review.")
@@ -301,8 +306,12 @@ class Store:
                     expected[path] = change["after"]
             if any(preview_files.get(path) != value for path, value in expected.items()):
                 raise StaleTrialError("Reviewed files were edited in the trial. Prepare a fresh trial.")
-            self._integrate(catalog, project, root, directory, current, plan["changes"],
-                            trial / "payload", metadata)
+            base = self._base(branch, location)
+            self._integrate(
+                catalog, project, root, directory, current, plan["changes"], trial / "payload", metadata,
+                rebase=(branch, {path: change["after"] for path, change in plan["changes"].items()}),
+                origin={"branch_id": branch_id, "base": {path: base.get(path) for path in plan["changes"]}},
+            )
             return len(plan["changes"])
 
     def undo(self, project_id):
@@ -317,8 +326,11 @@ class Store:
                     for path, change in journal["changes"].items()}
             source_trial = next((branch["trial"] for branch in project["branches"].values()
                                  if branch["trial"] and branch["trial"]["id"] == journal["trial_id"]), None)
+            # Workspaces written before 2026-12 have no branch origin in the journal.
+            branch = project["branches"].get(journal.get("branch_id"))
             self._integrate(catalog, project, root, directory, self._main(root),
-                            plan, last / "before", None, journal["created_directories"], source_trial)
+                            plan, last / "before", None, journal["created_directories"], source_trial,
+                            rebase=(branch, journal["base"]) if branch else None)
             return len(plan)
 
     def recover(self, project_id):
@@ -328,7 +340,7 @@ class Store:
                 self._rollback(catalog, project, root, directory)
 
     def _integrate(self, catalog, project, root, directory, initial, plan, payload,
-                   trial, remove_directories=(), reopen_trial=None):
+                   trial, remove_directories=(), reopen_trial=None, rebase=None, origin=None):
         created = set()
         for path, change in plan.items():
             if initial.files.get(path) != change["before"] or path in initial.directories:
@@ -355,6 +367,7 @@ class Store:
             write_json(transaction / "journal.json", {
                 "changes": plan, "created_directories": sorted(created),
                 "trial_id": trial["id"] if trial is not None else None,
+                **(origin or {}),
             })
             sync_directory(directory)
         except BaseException:
@@ -364,7 +377,8 @@ class Store:
         self._save(catalog)
         try:
             for path, change in plan.items():
-                self._write_change(root, path, change["before"], change["after"], transaction / "after")
+                self._write_change(root, path, change["before"], change["after"], transaction / "after",
+                                   self._staging(transaction_id))
             self._remove_empty(root, remove_directories)
         except Exception as error:
             try:
@@ -379,6 +393,9 @@ class Store:
             trial["applied"] = True
         if reopen_trial is not None:
             reopen_trial["applied"] = False
+        if rebase is not None:
+            branch, values = rebase
+            branch["applied_base"] = branch.get("applied_base", {}) | values
         self._save(catalog)
         if old_last:
             shutil.rmtree(directory / old_last, ignore_errors=True)
@@ -386,7 +403,22 @@ class Store:
             shutil.rmtree(transaction, ignore_errors=True)
 
     @staticmethod
-    def _write_change(root, path, expected, value, source):
+    def _staging(transaction_id):
+        return f".boughshift-{transaction_id}-"
+
+    @staticmethod
+    def _remove_staged(root, changes, prefix):
+        """Remove partial copies left in Main when an integration was killed."""
+        folders = {parent for path in changes for parent in PurePosixPath(path).parents[:1]}
+        for relative in folders:
+            folder = checked_path(root, relative.as_posix()) if relative.parts else root
+            if folder.is_dir():
+                for leftover in folder.iterdir():
+                    if leftover.name.startswith(prefix):
+                        leftover.unlink()
+
+    @staticmethod
+    def _write_change(root, path, expected, value, source, prefix):
         target = checked_path(root, path)
         if fingerprint(target) != expected:
             raise WorkspaceError(f"Main changed during integration: {path}")
@@ -395,7 +427,7 @@ class Store:
                 target.unlink()
                 sync_directory(target.parent)
         else:
-            copy_file(checked_path(source, path), target, value, durable=True)
+            copy_file(checked_path(source, path), target, value, durable=True, prefix=prefix)
 
     @staticmethod
     def _remove_empty(root, directories):
@@ -419,9 +451,12 @@ class Store:
             ):
                 raise WorkspaceError(f"Recovery would overwrite an external edit: {path}")
             checked_path(root, path)
+        staging = self._staging(project["pending"])
+        self._remove_staged(root, journal["changes"], staging)
         for path, change in journal["changes"].items():
             if current.files.get(path) != change["before"]:
-                self._write_change(root, path, current.files.get(path), change["before"], transaction / "before")
+                self._write_change(root, path, current.files.get(path), change["before"],
+                                   transaction / "before", staging)
         self._remove_empty(root, journal["created_directories"])
         project["pending"] = None
         self._save(catalog)
