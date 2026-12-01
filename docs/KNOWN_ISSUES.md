@@ -79,17 +79,20 @@ Two CI runs on the same source tree produced distinct ISO digests. Both
 artifacts pass their recorded checksums. The extracted EFI images are
 identical. Only 26 bytes differ in directory and Rock Ridge timestamp
 records. The primary volume creation and modification times already match.
-Reproduce with the [artifact comparison](TESTING.md#reproducibility).
-Resolution is P01-T01 and P01-T02.
+The [P01-T01 controls](checkpoints/2026-12-01-native-reproducibility.md#clock-only-iso-control)
+confirmed clock-dependent ISO directory and Rock Ridge timestamps and
+UID/GID-dependent Rock Ridge ownership with an unchanged EFI payload.
+Normalization is P01-T02.
 
 ### BSH-004
 
-**Medium · Risk · Open · Build reproducibility**\
-Initramfs staging contains filesystem times, and artifacts can depend on
-paths, IDs, file ordering or toolchain. This pair of CI artifacts does not
-demonstrate a difference inside the EFI image or initramfs. Test clean builds
-with varied root paths, clocks and UIDs before assigning other causes.
-Resolution is P01-T01.
+**Medium · Confirmed bug · Open · Initramfs reproducibility**\
+Two clean builds of the frozen baseline at different work paths produced
+different initramfs payloads. The archives agree on entry order, owners,
+modes and times. The stripped static CPython executable contains the
+absolute build prefix, which accounts for the changed archive content.
+See the [P01-T01 comparison](checkpoints/2026-12-01-native-reproducibility.md#work-path-variation-in-the-clean-pair).
+Resolution is P01-T02.
 
 ### BSH-005
 

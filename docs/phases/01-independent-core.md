@@ -9,13 +9,14 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 
 ## Milestone P01-M01 · Trace and reproduce the preview
 
-- **P01-T01 — TODO.** Rebuild twice from independent clean directories on the
-  same pinned host and compare kernel, initramfs, EFI and ISO separately. Use
-  the audit's verified ISO timestamp difference as the first target. Record
-  deliberate variations in paths and UID as separate tests.
-- **P01-T02 — TODO.** Normalize the demonstrated ISO directory and Rock Ridge
-  timestamps. Verify repeatability and bootability. Address additional stages
-  only when their outputs differ. Depends on P01-T01.
+- **P01-T01 — VERIFIED.** Two clean builds of the frozen baseline used the
+  same host tools. The comparison traced work-path differences to CPython
+  inside the initramfs and isolated clock and UID/GID differences in ISO
+  metadata. See the [build comparison checkpoint](../checkpoints/2026-12-01-native-reproducibility.md).
+- **P01-T02 — TODO.** Normalize the demonstrated outer ISO timestamps and
+  Rock Ridge ownership. Make the static CPython executable independent of its
+  work path and verify repeatability and bootability across all four stages.
+  Depends on P01-T01.
 - **P01-T03 — TODO.** Define clean fallback and build tree invalidation for
   changes to source, patch, configure inputs and toolchain. Verify cold, warm,
   changed-input and interrupted runs. Keep the checksum-verified download cache.
@@ -35,7 +36,8 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   service and recovery checks. Record [ADR-004](../decisions/0004-init.md).
 - **P01-T08 — TODO.** Record boot diagnostics and failure handling. Exercise
   UEFI, regular user, serial logging, no-network boot, and Field Notes across
-  the supported firmware paths. Depends on P01-T02 and P01-T04.
+  the supported firmware paths. Investigate the intermittent KVM startup
+  timeouts recorded in P01-T01. Depends on P01-T02 and P01-T04.
 - **P01-T09 — TODO.** Re-run and publish traceable build and boot evidence on
   the declared host matrix. Record what the selected libc and init decisions
   change for subsequent phases. Depends on P01-T05 through P01-T08.
