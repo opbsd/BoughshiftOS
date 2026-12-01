@@ -21,9 +21,10 @@ of the native desktop, and compatible hardware probes may run before Phase 11.
   the internal baseline. License adoption remains open in P00-T07.
 - [Phase 01 · Independent Core](docs/phases/01-independent-core.md) — **IN_PROGRESS**.
   Build from documented independent inputs and pass automated UEFI console checks on
-  a supported build host. P01-M01 verified the clean-build comparison from the
-  frozen Phase 00 baseline and now moves to normalization. P01-M02 qualifies
-  the core decisions and console.
+  a supported build host. P01-M01 verified clean-build normalization and
+  managed build tree reuse and recovery. Build provenance and upstream
+  source verification are next.
+  P01-M02 qualifies the core decisions and console.
 - [Phase 02 · Native Build Infrastructure and Package Ecosystem](docs/phases/02-package-ecosystem.md) — **TODO**.
   Install, update and remove signed native packages with recovery. P02-M01 specifies
   package and trust contracts. P02-M02 verifies transactions, recovery and early

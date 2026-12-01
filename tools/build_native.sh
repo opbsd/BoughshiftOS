@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 022
-export LC_ALL=C
+export LC_ALL=C TZ=UTC
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795996800}"
 export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %T UTC')"
 export KBUILD_BUILD_USER=boughshift KBUILD_BUILD_HOST=builder KBUILD_BUILD_VERSION=1
@@ -16,7 +16,9 @@ if [[ $(uname -sm) != 'Linux x86_64' ]]; then
     exit 1
 fi
 
-for command in gcc ld make bc bison flex rsync curl patch readelf strip tar xz bzip2 gzip flock mkfs.fat mcopy mmd xorriso; do
+build_tools=(gcc as ld ar nm objcopy objdump ranlib readelf strip make bc bison flex
+    rsync patch tar xz bzip2 gzip mkfs.fat mcopy mmd xorriso)
+for command in "${build_tools[@]}" curl flock; do
     if ! command -v "$command" >/dev/null; then
         printf 'Build tool required: %s\n' "$command" >&2
         exit 1
@@ -25,13 +27,56 @@ done
 
 repository="$(realpath -- "$(dirname -- "${BASH_SOURCE[0]}")/..")"
 profile="$repository/system/native"
-work="$(realpath -m -- "${BOUGHSHIFT_NATIVE_BUILD_DIR:-$repository/build/native}")"
+build_dir="$(realpath -m -- "${BOUGHSHIFT_NATIVE_BUILD_DIR:-$repository/build/native}")"
+work="$build_dir/build-tree"
+tree_state="$build_dir/.build-tree-state"
 output="$(realpath -m -- "${1:-$repository/dist/native}")"
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources"
+cache="$(realpath -m -- "${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources")"
 jobs="${JOBS:-$(nproc)}"
-mkdir -p "$cache" "$output" "$work/"{sources,kernel,busybox,musl-build,python}
-exec 9>"$work/build.lock"
+for path in "$repository" "$cache" "$output"; do
+    if [[ $path == "$work" || $path == "$work/"* ]]; then
+        printf 'The build tree must not contain project sources, downloads or output: %s\n' "$path" >&2
+        exit 1
+    fi
+done
+mkdir -p "$build_dir"
+exec 9<"$build_dir"
 flock 9
+
+if [[ -L $work || -L $tree_state ||
+      ( -e $tree_state && ! -f $tree_state ) ||
+      ( -e $work && ( ! -d $work || ! -f $tree_state ) ) ]]; then
+    printf 'Refusing to replace an unmanaged build tree: %s\n' "$work" >&2
+    exit 1
+fi
+
+build_inputs() {
+    local tool executable variable
+    printf '%s\0' "$repository" "$work" "$PATH" "$SOURCE_DATE_EPOCH" "$(id -u)" "$(id -g)"
+    sha256sum -- "$repository/tools/build_native.sh" "$profile/"{sources.lock,kernel.config,busybox.config,devices.list} || return
+    for tool in "${build_tools[@]}"; do
+        executable="$(type -P "$tool")" || return
+        sha256sum -- "$executable" || return
+    done
+    for tool in cc1 collect2; do
+        executable="$(gcc -print-prog-name="$tool")" || return
+        sha256sum -- "$executable" || return
+    done
+    while IFS= read -r variable; do
+        case "$variable" in
+            AR|AS|CC*|LD*|NM|OBJCOPY|OBJDUMP|RANLIB|READELF|STRIP|HOST*|CPP*|CXX*|*CFLAGS|\
+            GCC_*|CPATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH|LIBRARY_PATH|COMPILER_PATH|\
+            CONFIG_SITE|CONFIG_SHELL|ac_cv_*|KBUILD_*|KCONFIG_*|\
+            MAKEFLAGS|MFLAGS|ARCH|CROSS_COMPILE|LLVM*|PKG_CONFIG*)
+                printf '%s\0%s\0' "$variable" "${!variable}"
+                ;;
+        esac
+    done < <(compgen -e | sort)
+}
+
+key="$(build_inputs | sha256sum)"
+key="${key%% *}"
+mkdir -p "$cache" "$output"
 
 while read -r filename digest url; do
     [[ -n $filename && $filename != \#* ]] || continue
@@ -47,6 +92,20 @@ while read -r filename digest url; do
     fi
     printf 'Verified source: %s\n' "$filename"
 done < "$profile/sources.lock"
+
+previous_key=
+if [[ -f $tree_state ]]; then
+    previous_key="$(<"$tree_state")"
+fi
+# Mark the tree incomplete before changing it, while the build lock is held.
+: > "$tree_state"
+if [[ ${BOUGHSHIFT_NATIVE_REBUILD:-0} != 1 && -d $work && $previous_key == "$key" ]]; then
+    printf 'Reusing the native build tree\n'
+else
+    printf 'Preparing a clean native build tree (new, changed or interrupted build)\n'
+    rm -rf --one-file-system -- "$work"
+fi
+mkdir -p "$work/"{sources,kernel,busybox,musl-build,python}
 
 unpack() {
     local filename="$1" directory="$2" stage
@@ -121,7 +180,8 @@ check_config "$profile/busybox.config" "$work/busybox/.config"
 (
     cd "$work/python"
     if [[ ! -s Makefile ]]; then
-        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "$python/configure" \
+        # CPython embeds this path in source file names and its VPATH default.
+        CC="$python_compiler" CPPFLAGS="$uapi" LDFLAGS="-static" "../sources/${python##*/}/configure" \
             --prefix=/usr --disable-shared --disable-test-modules --without-ensurepip --with-pkg-config=no
     fi
     # A statically linked musl process loads its extensions as built-in modules.
@@ -148,6 +208,10 @@ strip --strip-unneeded "$rootfs/usr/bin/python3"
 for binary in "$rootfs/bin/busybox" "$rootfs/usr/bin/python3"; do
     if readelf -lWd "$binary" | grep -E 'INTERP|\(NEEDED\)'; then
         printf 'Unexpected dynamic link in %s\n' "$binary" >&2
+        exit 1
+    fi
+    if grep -qaF -- "$work" "$binary"; then
+        printf 'Build path found in %s\n' "$binary" >&2
         exit 1
     fi
 done
@@ -183,8 +247,10 @@ mkfs.fat --invariant -F 16 -n BOUGHSHIFT -C "$efi_image" "$efi_kib"
 mmd -i "$efi_image" ::/EFI ::/EFI/BOOT
 mcopy -i "$efi_image" "$kernel_image" ::/EFI/BOOT/BOOTX64.EFI
 name=boughshift-native-0.1.0-x86_64.iso
+iso_date="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M%S00')"
 temporary_image="$(mktemp "$output/.image.XXXXXXXX")"
-xorriso -as mkisofs -R -V BOUGHSHIFT -e efi.img -no-emul-boot \
+xorriso -as mkisofs -R -V BOUGHSHIFT -uid 0 -gid 0 --set_all_file_dates "$iso_date" \
+    -e efi.img -no-emul-boot \
     -o "$temporary_image" "$media"
 xorriso -indev "$temporary_image" -report_el_torito plain > "$output/boot-layout.txt"
 mv -- "$temporary_image" "$output/$name"
@@ -197,4 +263,5 @@ cp -- "$work/busybox/.config" "$output/busybox.config"
     printf 'Linux 6.18.66, musl 1.2.6 with locked patches, BusyBox 1.38.0, CPython 3.14.10\n'
     printf 'Host compiler: %s\n' "$(gcc --version | sed -n '1p')"
 } > "$output/build-info.txt"
+printf '%s\n' "$key" > "$tree_state"
 printf 'Image: %s/%s\n' "$output" "$name"

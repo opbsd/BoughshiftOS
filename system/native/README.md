@@ -29,6 +29,18 @@ report. Set `JOBS` to control compilation parallelism. Downloaded sources are
 cached under `${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources`, and the
 default build directory is `build/native/`.
 
+The builder manages `build-tree/` inside the build directory. It reuses that
+tree after a successful build when the source lock, builder, native
+configuration, build environment and tracked host tools match. Otherwise, or
+if a previous build stopped after starting to modify the tree, it rebuilds
+from the checksum-verified download cache. Older layouts next to
+`build-tree/` remain available for inspection.
+
+Set `BOUGHSHIFT_NATIVE_REBUILD=1` to rebuild from scratch after changing
+host headers, libraries or other inputs outside the fingerprint. This keeps
+verified downloads. Keep project files, downloads and outputs outside the
+managed tree. Use separate output directories for builds that run in parallel.
+
 The host provides the compiler and build tools. Both guest executables are
 linked statically against musl built from the locked source. The build checks
 that neither executable has an ELF interpreter or dynamic library
