@@ -1,0 +1,48 @@
+# Phase 01 · Independent Core
+
+**Status** · TODO\
+**Scope** · Consolidate the source-built x86-64 serial preview.\
+**Prerequisites** · P00-T08 for baselining new core changes, plus a supported
+Linux build host, QEMU/OVMF and the [native source lock](../../system/native/sources.lock).\
+**Deliverables** · Build manifest and logs, clean and cached build procedure,
+boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
+
+## Milestone P01-M01 · Trace and reproduce the preview
+
+- **P01-T01 — TODO.** Rebuild twice from independent clean directories on the
+  same pinned host and compare kernel, initramfs, EFI and ISO separately. Use
+  the audit's verified ISO timestamp difference as the first target. Record
+  deliberate variations in paths and UID as separate tests.
+- **P01-T02 — TODO.** Normalize the demonstrated ISO directory and Rock Ridge
+  timestamps. Verify repeatability and bootability. Address additional stages
+  only when their outputs differ. Depends on P01-T01.
+- **P01-T03 — TODO.** Define clean fallback and build tree invalidation for
+  changes to source, patch, configure inputs and toolchain. Verify cold, warm,
+  changed-input and interrupted runs. Keep the checksum-verified download cache.
+- **P01-T04 — TODO.** Record complete build provenance and upstream source
+  verification. Verify cache failure behavior without modifying the shared cache.
+  Depends on P01-T03 when defining CI cache behavior.
+
+## Milestone P01-M02 · Core decisions and console
+
+- **P01-T05 — TODO.** Evaluate a bootstrap toolchain and self-hosting milestones.
+  Record target tuples, sysroot, compiler/linker and host dependencies.
+  Update [ADR-003](../decisions/0003-toolchain.md).
+- **P01-T06 — TODO.** Evaluate desktop libc and deployment ABI with the
+  [ADR-002 matrix](../decisions/0002-libc.md). Prototype in separate sysroots
+  after P01-T05 defines a toolchain contract. Keep the static preview usable.
+- **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
+  service and recovery checks. Record [ADR-004](../decisions/0004-init.md).
+- **P01-T08 — TODO.** Record boot diagnostics and failure handling. Exercise
+  UEFI, regular user, serial logging, no-network boot, and Field Notes across
+  the supported firmware paths. Depends on P01-T02 and P01-T04.
+- **P01-T09 — TODO.** Re-run and publish traceable build and boot evidence on
+  the declared host matrix. Record what the selected libc and init decisions
+  change for subsequent phases. Depends on P01-T05 through P01-T08.
+
+## Risks and exit gate
+
+Host GCC and tool versions, embedded paths and timestamps can influence the
+output. Test a pinned procedure and record any residual differences before
+claiming reproducibility. Exit with a documented independent build, justified
+core decisions, and successful automated UEFI and UID 1000 console checks.

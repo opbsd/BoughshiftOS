@@ -1,19 +1,19 @@
 # Boughshift OS
 
-Boughshift OS is an independent Linux distribution in development, built
-around **integration trials**. The first native preview builds its kernel and
-console runtime from upstream sources using Boughshift's own build and boot
-configuration. [Native preview build and UEFI VM instructions](system/native/README.md)
+BoughshiftOS is an independent, general-purpose Linux distribution in development.
+Its goals are user control, customization, transparent system changes, and
+reversible experimentation. See the [project vision](VISION.md),
+[current status](STATUS.md), and [roadmap](ROADMAP.md).
 
-In the workspace app, create a
-branch from a project folder, edit it with your regular tools, then select the
-changes you want to bring back. A trial opens as an ordinary folder that
-combines the *current* main project and exactly those selected changes. Open it
-in your editor, run a build or inspect a preview before touching main.
+The independent x86-64 preview boots to a serial console and runs the Field Notes
+workflow as a regular user. It uses upstream Linux, musl, BusyBox, and CPython
+with Boughshift build and boot configuration.
+[Native preview build and UEFI VM instructions](system/native/README.md)
 
-This repository contains the first runnable desktop prototype, v0.1.0.
-
-See the [project roadmap](ROADMAP.md) for the next milestone and development checkpoints.
+The v0.1.0 workspace app runs on an existing Linux desktop. Create a branch
+from a normal project folder, edit it with your usual tools, then select changes
+to try against current Main. Open the resulting folder in normal apps before
+applying the reviewed files.
 
 ## Run on Linux
 
@@ -56,12 +56,12 @@ deletions and conflicts. The **Trial** menu contains discard, undo and recovery.
 - Main, branch and trial files are compared by content and ordinary permission
   bits. The original branch snapshot distinguishes a main-only edit from a
   genuine conflict. Applying a file moves that snapshot forward for its branch,
-  so you can keep editing the same file and apply it again. Text diffs support UTF-8 files up to 128 KiB. Binary files
-  can be selected and integrated as whole files.
+  so you can continue editing and applying the same file. Text diffs support
+  UTF-8 files up to 128 KiB. Binary files integrate as whole files.
 - A trial stays available until you discard it. Apply rechecks main and the
   selected branch files. Edits to existing reviewed files in the trial require
   a new trial. Extra files produced in the trial, such as build output, stay
-  there.
+  there. See the [known stale-deletion edge case](docs/KNOWN_ISSUES.md#bsh-021).
 - The latest integration per project can be undone if its affected paths still
   match the applied versions. Writes are replaced atomically per file. If an
   interruption leaves a pending journal, **Recover Integration** rolls it
@@ -87,5 +87,6 @@ Run the desktop check in a Wayland session. It creates temporary projects and
 sends keyboard and mouse input to the window. Use `QT_QPA_PLATFORM=offscreen`
 to run the same checks without displaying a window.
 
-The earlier Arch-based desktop image is recorded in the
-[prototype checkpoint](docs/checkpoints/2026-11-30-live-image.md).
+The [v2026.11.30 prerelease](https://github.com/opbsd/BoughshiftOS/releases/tag/v2026.11.30)
+contains the historical Arch-based Plasma prototype. See the
+[live image checkpoint](docs/checkpoints/2026-11-30-live-image.md) for its evidence.

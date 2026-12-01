@@ -34,6 +34,7 @@ class Change:
     status: str
     current: str | None
     branch: str | None
+    acknowledgeable: bool = False
 
     @property
     def selectable(self):
@@ -58,7 +59,8 @@ def review_changes(base, current, branch):
             status = "Added"
         else:
             status = "Modified"
-        changes.append(Change(path, status, main_file, branch_file))
+        changes.append(Change(path, status, main_file, branch_file,
+                              acknowledgeable=status == "Conflict" and not blocked))
     return changes
 
 
@@ -94,6 +96,22 @@ class Store:
 
     def _save(self, catalog):
         write_json(self.catalog, catalog)
+
+    @contextmanager
+    def _main_write_lock(self, project_id):
+        with self._locked() as catalog:
+            project, root, directory = self._project(catalog, project_id)
+            try:
+                descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            except OSError as error:
+                raise WorkspaceError(f"Workspace folder is unavailable: {root}") from error
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+                if not os.path.samestat(os.fstat(descriptor), root.lstat()):
+                    raise WorkspaceError(f"The project folder changed while waiting for access: {root}")
+                yield catalog, project, root, directory
+            finally:
+                os.close(descriptor)
 
     def list_projects(self):
         with self._locked() as catalog:
@@ -220,7 +238,9 @@ class Store:
     def trial_path(self, project_id, branch_id, trial_id):
         return self.data / project_id / branch_id / trial_id / "preview"
 
-    def prepare(self, project_id, branch_id, selected):
+    def prepare(self, project_id, branch_id, selected, *, acknowledged_conflicts=()):
+        """Prepare selected paths, with explicit acknowledgement of reviewed conflicts."""
+        selected = set(selected)
         if not selected:
             raise WorkspaceError("Select at least one file to include in the trial.")
         with self._locked() as catalog:
@@ -230,11 +250,17 @@ class Store:
             if branch["trial"]:
                 raise WorkspaceError("Discard the existing trial before preparing a new one.")
             current, changes = self._review(root, branch, location)
-            eligible = {change.path: change for change in changes if change.selectable}
-            if set(selected) - eligible.keys():
+            reviewed = {change.path: change for change in changes}
+            eligible = {path for path, change in reviewed.items() if change.selectable}
+            for change in acknowledged_conflicts:
+                if (change.path not in selected or not change.acknowledgeable
+                        or reviewed.get(change.path) != change):
+                    raise WorkspaceError("Conflict acknowledgement is no longer valid. Refresh the review.")
+                eligible.add(change.path)
+            if selected - eligible:
                 raise WorkspaceError("The selection has changed or contains conflicts. Refresh the review.")
-            plan = {path: {"before": eligible[path].current, "after": eligible[path].branch}
-                    for path in sorted(set(selected))}
+            plan = {path: {"before": reviewed[path].current, "after": reviewed[path].branch}
+                    for path in sorted(selected)}
             trial_id = _identifier()
             trial = location / trial_id
             trial.mkdir(mode=0o700)
@@ -280,8 +306,7 @@ class Store:
             shutil.rmtree(location)
 
     def apply(self, project_id, branch_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             self._ready(project)
             branch, location = self._branch(project, directory, branch_id)
             metadata = branch["trial"]
@@ -292,19 +317,19 @@ class Store:
             current = self._main(root)
             if current.files != plan["main"] or current.directories != frozenset(plan["directories"]):
                 raise StaleTrialError("Main changed after the trial was prepared. Prepare a fresh trial.")
-            branch_files = walk_tree(location / "files").files
-            preview_files = walk_tree(trial / "preview").files
+            branch_tree = walk_tree(location / "files")
+            preview = walk_tree(trial / "preview")
             expected = dict(plan["main"])
             for path, change in plan["changes"].items():
-                if branch_files.get(path) != change["after"]:
+                if path in branch_tree.directories or branch_tree.files.get(path) != change["after"]:
                     raise StaleTrialError(f"The branch changed after preparation: {path}")
                 if change["after"] is None:
                     expected.pop(path, None)
-                    if path in preview_files:
+                    if path in preview.files or path in preview.directories:
                         raise StaleTrialError(f"A deleted file was recreated in the trial: {path}")
                 else:
                     expected[path] = change["after"]
-            if any(preview_files.get(path) != value for path, value in expected.items()):
+            if any(preview.files.get(path) != value for path, value in expected.items()):
                 raise StaleTrialError("Reviewed files were edited in the trial. Prepare a fresh trial.")
             base = self._base(branch, location)
             self._integrate(
@@ -315,8 +340,7 @@ class Store:
             return len(plan["changes"])
 
     def undo(self, project_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             self._ready(project)
             if not project["last"]:
                 raise WorkspaceError("There is no integration to undo.")
@@ -334,8 +358,7 @@ class Store:
             return len(plan)
 
     def recover(self, project_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             if project["pending"]:
                 self._rollback(catalog, project, root, directory)
 
@@ -374,7 +397,18 @@ class Store:
             shutil.rmtree(transaction, ignore_errors=True)
             raise
         project["pending"] = transaction_id
-        self._save(catalog)
+        try:
+            self._save(catalog)
+        except Exception:
+            # A failed directory sync can follow the catalog replacement.
+            # Keep the journal whenever the catalog may already reference it.
+            try:
+                pending = read_json(self.catalog)["projects"][directory.name]["pending"]
+            except (OSError, KeyError, TypeError, ValueError):
+                pending = transaction_id
+            if pending != transaction_id:
+                shutil.rmtree(transaction, ignore_errors=True)
+            raise
         try:
             for path, change in plan.items():
                 self._write_change(root, path, change["before"], change["after"], transaction / "after",
