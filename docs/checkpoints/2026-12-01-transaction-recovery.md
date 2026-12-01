@@ -54,7 +54,7 @@ The engine file SHA-256 was
 - The starting recovery filter passed **3** tests. The final suite passed
   **27** tests, including exit after publishing pending, after the last
   Main write, and after the committed catalog. Exit before commit restored
-  the original Main inventory and catalog; exit after commit retained the
+  the original Main inventory and catalog. Exit after commit retained the
   applied versions and supported Undo. An existing test covers exit inside
   an atomic copy. Tests also cover catalog save failures on either side of
   replacement, lock contention with another Store instance, and a detected
@@ -65,7 +65,10 @@ The engine file SHA-256 was
   nonblocking lock attempt would block.
 - A separate offline QEMU 11.1.3/KVM guest used host Linux `7.3.6-arch1-2`,
   static CPython 3.14.10 and a disposable 24 MiB virtio ext4 disk. The probe
-  ran as UID 1000. With the store on ext4 and Main in RAM, the unpatched
+  ran as UID 1000. The disk was formatted with `mkfs.ext4 -m 0` and mounted
+  with `noatime`. The probe allocated a separate filler file with
+  `os.posix_fallocate` and checked `statvfs().f_bavail == 0` at each failure
+  boundary. With the store on ext4 and Main in RAM, the unpatched
   engine returned errno 28 and left an unreferenced journal. The patched
   engine returned the same error, preserved Main and the trial, removed
   the journal, and could retry after space was freed.
