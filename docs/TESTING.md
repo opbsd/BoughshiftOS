@@ -113,9 +113,11 @@ for run in a b; do
 done
 ```
 
-- Kernel artifacts are under `work/kernel/arch/x86/boot/bzImage`.
-- `work/kernel/usr/initramfs_inc_data` is the gzip payload linked into the
-  kernel. Check that it decompresses to `work/kernel/usr/initramfs_data.cpio`.
+- Current builders keep kernel artifacts under
+  `work/build-tree/kernel/arch/x86/boot/bzImage`. For the historical revision
+  in the example, use `work/kernel/` instead of `work/build-tree/kernel/`.
+- The kernel's `usr/initramfs_inc_data` is the gzip payload linked into the
+  kernel. Check that it decompresses to `usr/initramfs_data.cpio`.
   Compare both hashes and use `cpio -itv --numeric-uid-gid` to inspect entry
   order, owners, modes and times if either differs. Compare the contents of
   changed entries.
@@ -146,6 +148,27 @@ For the known CI case, download both
 with `gh run download RUN_ID -R opbsd/BoughshiftOS -n boughshift-native -D DIRECTORY`.
 Verify each artifact against its own `SHA256SUMS` before applying the same
 ISO and EFI checks to those artifacts.
+
+### Build tree reuse and recovery
+
+Use the same disposable build directory for the following runs and preserve
+the four stage digests and ISO from each completed build before the next
+run changes the tree. Copy the seven verified files into a separate
+`XDG_CACHE_HOME` to exercise changes to locked inputs.
+
+1. Build cold, then repeat with the same inputs and a separate output
+   directory. Require the reuse message and matching stage digests.
+2. Change a locked source or patch with its corresponding digest in a
+   disposable checkout. Build using the same build directory. Require the
+   clean message and inspect the extracted source for the change. A change
+   to an effective configure input or tracked tool must also select a
+   clean tree.
+3. Interrupt a build after it starts modifying a previously successful
+   tree. Re-run the same inputs and require a clean build. Compare the
+   recovered artifacts with a completed build using those inputs.
+4. Verify the ISO checksums and boot a representative image for each
+   input set. Confirm that invalidation leaves the download cache and
+   unrelated files next to `build-tree/` intact.
 
 ## Security and integrity
 

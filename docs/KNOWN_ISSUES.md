@@ -100,13 +100,13 @@ contain the work path. Builds at paths of different lengths matched. See the
 
 ### BSH-005
 
-**Medium · Confirmed by code inspection · Open · Build cache**\
-The download cache is digest-verified. The extracted-source and generated
-build tree is independent of that digest. The script reuses existing source
-directories, a musl patched marker and the CPython Makefile. A changed input
-can therefore be verified on download yet skipped by the reused work tree.
-Use a fresh build directory after changing inputs. P01-T03 owns an isolated
-cold, warm and changed-input before/after test and the invalidation policy.
+**Medium · Fixed on review branch · Pending integration · Build cache**\
+The old builder reused extracted sources, a musl patch marker and the CPython
+Makefile after locked inputs changed. P01-T03 ties the managed work tree to
+the source lock, builder, native configuration and tracked build tools and
+rebuilds incomplete trees. A changed-patch build and the retry after an
+interruption passed the image and offline guest checks.
+See the [build tree checkpoint](checkpoints/2026-12-01-native-build-tree.md).
 One instance is confirmed. A work tree configured by the builder before
 P01-T02 keeps absolute CPython paths, and the new executable check stops the
 build instead of packaging it.

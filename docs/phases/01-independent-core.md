@@ -22,9 +22,12 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   fixed and retested.
   See the [normalization checkpoint](../checkpoints/2026-12-01-native-normalization.md).
   Integration into `main` awaits owner review. Depends on P01-T01.
-- **P01-T03 — TODO.** Define clean fallback and build tree invalidation for
-  changes to source, patch, configure inputs and toolchain. Verify cold, warm,
-  changed-input and interrupted runs. Keep the checksum-verified download cache.
+- **P01-T03 — VERIFIED.** Cold and warm builds matched on Arch. A changed
+  patch, configure input and tracked host tool each invalidated the tree.
+  The retry after a killed warm build rebuilt from the checksum-verified
+  download cache and matched the completed changed-input build.
+  See the [build tree checkpoint](../checkpoints/2026-12-01-native-build-tree.md).
+  Integration into `main` remains pending.
 - **P01-T04 — TODO.** Record complete build provenance and upstream source
   verification. Verify cache failure behavior without modifying the shared cache.
   Depends on P01-T03 when defining CI cache behavior.

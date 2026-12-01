@@ -1,25 +1,24 @@
 # BoughshiftOS status
 
-**Engineering status as of** · 2026-12-01T20:58:00Z\
-**Verified build source** · Frozen `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
+**Engineering status as of** · 2026-12-01T22:39:00Z\
+**Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M01 · Trace and reproduce the preview\
-**Next actionable task** · P01-T03 · TODO\
-**Last completed task** · P01-T02 · Normalize the native build (awaiting integration)\
-**Latest engineering checkpoint** · [2026-12-01 · Native build normalization](docs/checkpoints/2026-12-01-native-normalization.md)\
+**Next actionable task** · P01-T04 · TODO\
+**Last completed task** · P01-T03 · Reuse and invalidate the native build tree (awaiting integration)\
+**Latest engineering checkpoint** · [2026-12-01 · Native build tree reuse and recovery](docs/checkpoints/2026-12-01-native-build-tree.md)\
 **Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
 
 ## Next actionable task
 
-P01-T02 is on `shonnino/p01-t02-reproducibility` at base
-`65e6658a141cfa809997217f9374b871af6f0129` and awaits review and merge by the
-owner. The tested builder is `tools/build_native.sh` blob `57f166fb`.
+P01-T02 is in [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) and
+awaits owner review for `main`. P01-T03 was verified on
+`codex/p01-t03-native-build-cache` based on PR head `3d2c5d9`.
 
-Start
-[P01-T03](docs/phases/01-independent-core.md#milestone-p01-m01--trace-and-reproduce-the-preview)
-with an isolated cold, warm and changed-input build. The stale CPython
-Makefile case is recorded in the checkpoint. Recheck Git and overlapping
-work first.
+Start P01-T04 by comparing the current `build-info.txt` and CI artifacts
+with the locked sources and recorded host inputs from P01-T03. Recheck
+Git and overlapping work first, then test source verification failures in
+a disposable cache.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -50,6 +49,11 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- P01-T03 cold and warm runs matched at every image stage on Arch. A
+  changed musl patch rebuilt the tree and booted. Killing a subsequent
+  warm run caused the retry to rebuild from the download cache and
+  reproduce the changed-input ISO. Both input sets passed UEFI, UID 1000
+  and Field Notes. See the [build tree checkpoint](docs/checkpoints/2026-12-01-native-build-tree.md).
 - Two clean builds of the P01-T02 candidate matched at all four stages on
   Ubuntu 24.04 WSL. Both passed their checksums and the QEMU/KVM/OVMF
   UID 1000 Field Notes check. A longer-path, UID/GID 1001, 12-job,
