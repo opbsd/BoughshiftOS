@@ -15,14 +15,18 @@ supported metadata, conflict resolution and measured storage limits.
   regular-file path with a content conflict. Tests cover stale reviews,
   incompatible file types, deletion, subsequent edits, and Undo after a
   restart with two branches. Client integration remains in P05-T06.
-- **P05-T02 — TODO.** Test interruption at transaction boundaries, ENOSPC,
-  concurrent writers and separate stores. Define recovery and protection
-  against path races from the resulting evidence.
+- **P05-T02 — VERIFIED.** Exercise process exit at transaction boundaries,
+  real ENOSPC on a disposable disk, concurrent clients of one or more stores,
+  and an external edit during Apply. Clean up an unreferenced journal after
+  a catalog write failure and serialize live Main writes. The
+  [transaction checkpoint](../checkpoints/2026-12-01-transaction-recovery.md)
+  records recovery behavior, the path protection plan and remaining limits.
 - **P05-T03 — TODO.** Specify catalog and journal versions and migrations.
   Test older data, restart, interrupted migration and downgrade policy.
+  Specify handling of transaction directories left before publication.
 - **P05-T04 — TODO.** Define supported symlinks, special files, file/directory
-  collisions, permissions, timestamps, ACLs, xattrs and hardlinks. Test the
-  agreed semantics and explicit refusals.
+  collisions, permissions, timestamps, ACLs, xattrs and hardlinks. Apply the
+  path protection plan to reviewed operations and test explicit refusals.
 
 ## Milestone P05-M02 · Scale and integration
 

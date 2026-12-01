@@ -97,6 +97,22 @@ class Store:
     def _save(self, catalog):
         write_json(self.catalog, catalog)
 
+    @contextmanager
+    def _main_write_lock(self, project_id):
+        with self._locked() as catalog:
+            project, root, directory = self._project(catalog, project_id)
+            try:
+                descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            except OSError as error:
+                raise WorkspaceError(f"Workspace folder is unavailable: {root}") from error
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+                if not os.path.samestat(os.fstat(descriptor), root.lstat()):
+                    raise WorkspaceError(f"The project folder changed while waiting for access: {root}")
+                yield catalog, project, root, directory
+            finally:
+                os.close(descriptor)
+
     def list_projects(self):
         with self._locked() as catalog:
             return catalog["projects"]
@@ -290,8 +306,7 @@ class Store:
             shutil.rmtree(location)
 
     def apply(self, project_id, branch_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             self._ready(project)
             branch, location = self._branch(project, directory, branch_id)
             metadata = branch["trial"]
@@ -325,8 +340,7 @@ class Store:
             return len(plan["changes"])
 
     def undo(self, project_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             self._ready(project)
             if not project["last"]:
                 raise WorkspaceError("There is no integration to undo.")
@@ -344,8 +358,7 @@ class Store:
             return len(plan)
 
     def recover(self, project_id):
-        with self._locked() as catalog:
-            project, root, directory = self._project(catalog, project_id)
+        with self._main_write_lock(project_id) as (catalog, project, root, directory):
             if project["pending"]:
                 self._rollback(catalog, project, root, directory)
 
@@ -384,7 +397,18 @@ class Store:
             shutil.rmtree(transaction, ignore_errors=True)
             raise
         project["pending"] = transaction_id
-        self._save(catalog)
+        try:
+            self._save(catalog)
+        except Exception:
+            # A failed directory sync can follow the catalog replacement.
+            # Keep the journal whenever the catalog may already reference it.
+            try:
+                pending = read_json(self.catalog)["projects"][directory.name]["pending"]
+            except (OSError, KeyError, TypeError, ValueError):
+                pending = transaction_id
+            if pending != transaction_id:
+                shutil.rmtree(transaction, ignore_errors=True)
+            raise
         try:
             for path, change in plan.items():
                 self._write_change(root, path, change["before"], change["after"], transaction / "after",

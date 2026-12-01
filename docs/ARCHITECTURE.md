@@ -25,8 +25,10 @@ flowchart LR
   [filesystem layer](../boughshift/filesystem.py) inventories regular files and
   directories, fingerprints content with SHA-256 and ordinary access bits, and
   provides checked paths and durable writes. An advisory flock serializes
-  clients sharing one store. External writers and other stores use their own
-  coordination.
+  clients sharing one store. Apply, Undo and Recovery also lock the open Main
+  directory to serialize live operations from cooperating stores on a local
+  filesystem. Recovery state belongs to one catalog. Use one store per Main
+  for workflows that depend on recovery after process exit.
 - **Native build.** [The build script](../tools/build_native.sh) uses the host
   GCC and build tools. It validates the seven inputs in
   [sources.lock](../system/native/sources.lock), builds Linux 6.18.66,

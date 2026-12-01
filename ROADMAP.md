@@ -6,7 +6,7 @@ and [architecture](docs/ARCHITECTURE.md).
 
 **Current phase** · Phase 00, Baseline Reconciliation and Stabilization\
 **Current work** · [STATUS.md](STATUS.md) names the next actionable task and the verified revision.\
-**Latest checkpoint** · [2026-12-01 · Workspace guards and conflict acknowledgement](docs/checkpoints/2026-12-01-workspace-guards.md)
+**Latest checkpoint** · [2026-12-01 · Workspace transaction recovery](docs/checkpoints/2026-12-01-transaction-recovery.md)
 
 ## Phases and exit gates
 
@@ -40,8 +40,8 @@ of the native desktop, and compatible hardware probes may run before Phase 11.
 - [Phase 05 · Workspace Engine Hardening](docs/phases/05-workspace-engine.md) — **IN_PROGRESS**.
   Pass integrity, scale and migration gates with measured limits. P05-M01 covers
   integrity and compatibility. P05-M02 covers scale and integration. Conflict
-  acknowledgement passed engine verification after P00-T05. Phase 04 supplies
-  native desktop validation.
+  acknowledgement and transaction recovery passed engine verification.
+  Phase 04 supplies native desktop validation.
 - [Phase 06 · Advanced User Control](docs/phases/06-user-control.md) — **TODO**.
   Preview, authorize, apply and reverse supported settings from shared backends.
   P06-M01 delivers managed settings and profiles on the Phase 03 system, with the

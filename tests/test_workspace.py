@@ -1,7 +1,11 @@
+import errno
+import fcntl
 import os
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 from boughshift.demo import create_demo
@@ -271,6 +275,171 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual((self.main / "project.txt").read_text(), "stable\n")
         self.assertIsNone(self.store.list_projects()[self.project]["pending"])
         self.assertEqual(self.apply(), 2)
+
+    def test_pending_catalog_write_failure_discards_unreferenced_journal(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        directory = self.store.data / self.project
+        original_entries = set(directory.iterdir())
+        with patch.object(self.store, "_save", side_effect=OSError(errno.ENOSPC, "disk full")):
+            with self.assertRaises(OSError) as raised:
+                self.apply()
+        self.assertEqual(raised.exception.errno, errno.ENOSPC)
+        self.assertEqual(set(directory.iterdir()), original_entries)
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+        self.assertIsNone(self.store.list_projects()[self.project]["pending"])
+        self.assertEqual(self.apply(), 1)
+
+    def test_pending_catalog_sync_failure_keeps_referenced_journal(self):
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        save = self.store._save
+
+        def fail_after_replacement(catalog):
+            save(catalog)
+            raise OSError(errno.EIO, "catalog directory sync failed")
+
+        with patch.object(self.store, "_save", side_effect=fail_after_replacement):
+            with self.assertRaises(OSError):
+                self.apply()
+        restarted = Store(self.store.root)
+        pending = restarted.list_projects()[self.project]["pending"]
+        self.assertTrue(pending)
+        self.assertTrue((restarted.data / self.project / pending / "journal.json").is_file())
+        self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+        restarted.recover(self.project)
+        self.assertIsNone(restarted.list_projects()[self.project]["pending"])
+        self.assertEqual(restarted.apply(self.project, self.branch_id), 1)
+
+    def test_process_exit_at_apply_boundaries_recovers_from_catalog(self):
+        self.write(self.branch, "assets/added.txt", "new\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("assets/added.txt", "theme.txt")
+        before = walk_tree(self.main)
+        catalog_before = self.store.catalog.read_bytes()
+        for boundary in ("pending catalog", "last Main write", "committed catalog"):
+            with self.subTest(boundary=boundary):
+                child = os.fork()
+                if child == 0:
+                    save = self.store._save
+                    write_change = self.store._write_change
+
+                    def save_and_exit(catalog):
+                        save(catalog)
+                        pending = catalog["projects"][self.project]["pending"]
+                        if boundary == ("pending catalog" if pending else "committed catalog"):
+                            os._exit(23)
+
+                    def write_and_exit(root, path, *args):
+                        write_change(root, path, *args)
+                        if boundary == "last Main write" and path == "theme.txt":
+                            os._exit(23)
+
+                    self.store._save = save_and_exit
+                    self.store._write_change = write_and_exit
+                    try:
+                        self.apply()
+                    finally:
+                        os._exit(1)
+
+                self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), 23)
+                restarted = Store(self.store.root)
+                state = restarted.list_projects()[self.project]
+                if boundary == "committed catalog":
+                    self.assertIsNone(state["pending"])
+                    self.assertTrue(state["branches"][self.branch_id]["trial"]["applied"])
+                    restarted.recover(self.project)
+                    self.assertEqual((self.main / "theme.txt").read_text(), "dark\n")
+                    self.assertEqual(restarted.undo(self.project), 2)
+                else:
+                    self.assertTrue(state["pending"])
+                    restarted.recover(self.project)
+                    self.assertEqual(self.store.catalog.read_bytes(), catalog_before)
+                self.assertEqual(walk_tree(self.main), before)
+
+    def assert_concurrent_apply_waits_for_main(self, second, lock_path):
+        second_project = second.register(self.main)
+        second_branch = second.create_branch(second_project, "Morning")
+        self.write(second.branch_path(second_project, second_branch), "theme.txt", "contrast\n")
+        second.prepare(second_project, second_branch, ["theme.txt"])
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("theme.txt")
+        expected_lock = lock_path.stat()
+        first_writing, resume_first = Event(), Event()
+        second_progress, second_lock_attempt = Event(), Event()
+        write_change = self.store._write_change
+        flock = fcntl.flock
+        second_main = second._main
+
+        def hold_first(*args):
+            first_writing.set()
+            if not resume_first.wait(10):
+                raise TimeoutError("The first Apply was not released")
+            return write_change(*args)
+
+        def observe_lock(descriptor, operation):
+            fd = descriptor if isinstance(descriptor, int) else descriptor.fileno()
+            if first_writing.is_set() and os.path.samestat(os.fstat(fd), expected_lock):
+                try:
+                    flock(fd, operation | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    second_lock_attempt.set()
+                finally:
+                    second_progress.set()
+            return flock(descriptor, operation)
+
+        def observe_second_read(root):
+            second_progress.set()
+            return second_main(root)
+
+        with (patch.object(self.store, "_write_change", side_effect=hold_first),
+              patch.object(second, "_main", side_effect=observe_second_read),
+              patch.object(fcntl, "flock", side_effect=observe_lock),
+              ThreadPoolExecutor(max_workers=2) as workers):
+            first_result = workers.submit(self.apply)
+            try:
+                self.assertTrue(first_writing.wait(5))
+                second_result = workers.submit(second.apply, second_project, second_branch)
+                if not second_progress.wait(5) and second_result.done():
+                    second_result.result()
+                self.assertTrue(second_progress.is_set())
+                self.assertTrue(second_lock_attempt.is_set(), "The second Apply read Main without waiting")
+            finally:
+                resume_first.set()
+            self.assertEqual(first_result.result(timeout=5), 1)
+            with self.assertRaises(StaleTrialError):
+                second_result.result(timeout=5)
+        self.assertEqual((self.main / "theme.txt").read_text(), "dark\n")
+        self.assertIsNone(second.list_projects()[second_project]["pending"])
+
+    def test_concurrent_apply_clients_of_one_store_wait_for_catalog_lock(self):
+        second = Store(self.store.root)
+        self.assert_concurrent_apply_waits_for_main(second, self.store.root / "lock")
+
+    def test_concurrent_apply_from_separate_stores_waits_for_main_lock(self):
+        second = Store(self.main.parent / "second-store")
+        self.assert_concurrent_apply_waits_for_main(second, self.main)
+
+    def test_external_edit_during_apply_is_preserved_by_recovery(self):
+        self.write(self.branch, "project.txt", "branch project\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.prepare("project.txt", "theme.txt")
+        write_change = self.store._write_change
+
+        def edit_before_second_write(root, path, *args):
+            if path == "theme.txt":
+                self.write(self.main, "theme.txt", "external edit\n")
+            return write_change(root, path, *args)
+
+        with patch.object(self.store, "_write_change", side_effect=edit_before_second_write):
+            with self.assertRaisesRegex(WorkspaceError, "Recovery required"):
+                self.apply()
+        restarted = Store(self.store.root)
+        self.assertTrue(restarted.list_projects()[self.project]["pending"])
+        with self.assertRaisesRegex(WorkspaceError, "overwrite an external edit"):
+            restarted.recover(self.project)
+        self.assertEqual((self.main / "theme.txt").read_text(), "external edit\n")
+        self.assertEqual((self.main / "project.txt").read_text(), "branch project\n")
 
     def test_recovery_refuses_to_overwrite_external_edit(self):
         self.write(self.branch, "project.txt", "branch project\n")

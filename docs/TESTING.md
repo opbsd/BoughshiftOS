@@ -55,12 +55,19 @@ python -m unittest discover -s tests -v \
     -k recover
 ```
 
-The normal suite also simulates an I/O failure. Check the baseline returns
-after interrupted writes, temporary copies from that transaction are removed,
-unrelated files remain, and a requested rollback refuses later edits. After
-changes to the transaction format, retain exact previous-format fixtures
-and rerun at each write boundary. Real ENOSPC, power-loss and concurrent
-writers require a bounded VM disk or isolated test filesystem.
+The normal suite exercises process exit around the pending record and final
+commit, concurrent Apply, catalog write errors and external edits. Check the
+baseline and trial state after restart, staging cleanup, and refusal to
+overwrite later edits. After changes to the transaction format, retain exact
+previous-format fixtures and rerun at each write boundary.
+
+For real ENOSPC, use a bounded, disposable VM disk. Place the store on that
+disk with Main on a separate filesystem, then fill the disk before catalog
+publication. Repeat with Main on the disk and the store on a separate
+filesystem, filling the disk between two Main writes. Verify pending state,
+free space, recover through a fresh store instance and retry Apply. The
+[transaction checkpoint](checkpoints/2026-12-01-transaction-recovery.md)
+records both setups and the observed results.
 
 ## Packaging and installer
 

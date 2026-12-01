@@ -188,19 +188,23 @@ contract. Inspect `_read_file` and `copy_file`. Resolution is P05-T04.
 
 **High for concurrent access · Risk · Open · Path integrity**\
 Path and fingerprint checks are followed by path-based operations. Parent
-replacement between check and use may bypass intended guarantees. The lock
-is per store and protects cooperating clients. No exploitability claim was
-verified. Evaluate filesystem handles, operations rooted in directory
-descriptors and lock scope on disposable fixtures in P05-T02.
+replacement between check and use may bypass intended guarantees. P05-T02
+verified that an advisory Main-directory lock serializes live operations
+from cooperating stores. It also checked that recovery preserves an
+external edit detected before the next write. Descriptor-relative path
+operations and the remaining race tests are tracked in P05-T04. See the
+[path protection plan](checkpoints/2026-12-01-transaction-recovery.md#recovery-and-path-protection).
 
 ### BSH-016
 
 **High for user data · Risk · Open · Transactions and compatibility**\
-Existing tests exercise interruption, simulated I/O failure, process exit,
-legacy journal fields and later external edits. Real ENOSPC, power loss
-across a storage boundary, competing stores and a general catalog migration
-policy remain open. Older pending journals can lack the current transaction
-staging name. Resolution is P05-T02 and P05-T03.
+P05-T02 verified process exits, live competing stores and real ENOSPC in both
+the catalog and Main filesystem. Recovery requires the originating store's
+catalog. Power loss across a storage boundary, cleanup after an exit before
+journal publication, and catalog migration policy remain open. Older pending
+journals can lack the current transaction staging name. P05-T03 tracks the
+format and cleanup policy. See the
+[transaction checkpoint](checkpoints/2026-12-01-transaction-recovery.md).
 
 ### BSH-021
 
