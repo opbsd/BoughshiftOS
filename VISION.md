@@ -41,5 +41,16 @@ of reversible experimentation in project folders. Distribution foundations
 enable everyday computing and future system-level tools. Users should be able
 to opt out of those tools without losing the general-purpose system.
 
-See [STATUS.md](STATUS.md) for what runs today and
-[ROADMAP.md](ROADMAP.md) for the path to the target.
+## Product direction
+
+Develop and qualify the main general-purpose system first. Balanced is the
+primary configuration and the reference for a shared base. Evaluate additional
+installer-selectable, user-customizable configurations through declarative
+profiles and modular components on that base. See the [profile direction](docs/PROFILES.md).
+
+Keep RootWeave as a proposed future name pending a separate owner decision.
+Use BoughshiftOS as the current project name. [Naming proposal](docs/IDEAS.md#idea-015--rootweave-name)
+
+See [STATUS.md](STATUS.md) for verified progress, the [roadmap](ROADMAP.md)
+for delivery commitments, and the [idea catalog](docs/IDEAS.md) for proposed
+extensions.

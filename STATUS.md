@@ -1,12 +1,13 @@
 # BoughshiftOS status
 
-**Last updated** · 2026-12-01T14:29:24Z\
+**Engineering status as of** · 2026-12-01T14:29:24Z\
 **Verified build source** · Frozen `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M01 · Trace and reproduce the preview\
 **Next actionable task** · P01-T02 · TODO\
 **Last completed task** · P01-T01 · Compare clean native builds\
-**Latest checkpoint** · [2026-12-01 · Native clean-build comparison](docs/checkpoints/2026-12-01-native-reproducibility.md)
+**Latest engineering checkpoint** · [2026-12-01 · Native clean-build comparison](docs/checkpoints/2026-12-01-native-reproducibility.md)\
+**Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
 
 ## Next actionable task
 

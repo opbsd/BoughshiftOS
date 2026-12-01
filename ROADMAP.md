@@ -6,7 +6,7 @@ and [architecture](docs/ARCHITECTURE.md).
 
 **Current phase** · Phase 01, Independent Core\
 **Current work** · [STATUS.md](STATUS.md) names the next actionable task and the verified revision.\
-**Latest checkpoint** · [2026-12-01 · Integrated internal baseline](docs/checkpoints/2026-12-01-internal-baseline.md)
+**Checkpoints** · [STATUS.md](STATUS.md) links the current engineering and documentation handoffs.
 
 ## Phases and exit gates
 
@@ -73,6 +73,18 @@ of the native desktop, and compatible hardware probes may run before Phase 11.
   reliable. P13-M01 evaluates modular improvements after a Stable release and a
   demonstrated unmet need.
 
+## Future scope
+
+Balanced is the primary configuration. Qualify the common system before
+expanding the supported profile set. Phase 03 owns the installer foundation.
+Phase 06 owns supported settings profiles. Evaluate their integration and
+additional configurations in the [profile direction](docs/PROFILES.md).
+
+The [idea catalog](docs/IDEAS.md) maps broader proposals to existing features
+and candidate phases. Adding a proposal leaves the current task order and
+phase exit gates in force. Scheduling new scope requires an owner decision
+and an update to its owning phase plan.
+
 ## Desktop design brief
 
 The owner found the current prototype generic and AI-looking. The next iteration should feel like a desktop utility that someone designed around the files and the decisions at hand. Start with Qt Widgets, the system font and palette, and the icon theme. Use one normal toolbar, a compact project/branch navigator, a file list, and a resizable review area. In the review area, show the file name, the versions being compared, and the change itself. Use native menus for secondary actions and place common actions where they apply.
@@ -89,7 +101,8 @@ Study Dolphin for compact navigation, path visibility, and contextual controls. 
 ## Reference material
 
 - [Current status, results and next task](STATUS.md)
-- [Feature specifications and proposals](docs/FEATURES.md)
+- [Feature specifications](docs/FEATURES.md), [idea catalog](docs/IDEAS.md)
+  and [profile direction](docs/PROFILES.md)
 - [Open issues and known limitations](docs/KNOWN_ISSUES.md)
 - [Development workflow](docs/DEVELOPMENT.md) and [verification procedures](docs/TESTING.md)
 - [Architecture decision records](docs/decisions/README.md)

@@ -4,7 +4,8 @@ The status applies to each capability. **Implemented** ships in the current
 workspace app. **Experimental** is available for limited evaluation.
 **Planned** has a roadmap phase. **Proposed** needs a scope or approval decision.
 **Deferred** awaits justified demand and prerequisites. See
-[STATUS.md](../STATUS.md) for executable evidence.
+[STATUS.md](../STATUS.md) for executable evidence. The [idea catalog](IDEAS.md)
+owns proposals, including extensions to features described here.
 
 ## Integration Trials
 
@@ -111,8 +112,10 @@ tracks the client workflow.
 - **MVP and verification.** Export, import, preview and reverse one settings
   profile. Confirm round-trip metadata, conflict diagnostics and exact changed
   settings. Measure impact where the profile makes performance claims.
-- **Later.** Evaluate Gaming, Development, Battery, Privacy, Minimal,
-  Workstation and Custom templates from observed workloads and user needs.
+- **Later.** See the [profile direction](PROFILES.md) for the proposed
+  installer selection and profile lineup. The [Dynamic Profile Switching
+  proposal](IDEAS.md#idea-011--dynamic-profile-switching) covers broader
+  post-install operations.
 
 ## Inspector
 
@@ -180,19 +183,3 @@ tracks the client workflow.
 - **Later.** Consider panel, launcher, widgets, window management, shortcuts,
   appearance, extensions and local automation. A complete shell requires
   a separate decision and maintenance plan.
-
-## Proposed backlog
-
-Evaluate benefit, originality, overlap with existing software, and lifetime
-maintenance cost before promoting any idea to a phase.
-
-- **Configuration Lab.** Reversible experiments using settings backends
-  and deployment previews. Compare overlap with Control Center and System Branching.
-- **Permission Studio.** Review and change supported application policies
-  with visible enforcement and reversibility. Depends on ADR-009 and Inspector policy.
-- **Configuration Portability.** Export selected settings and reproduce them
-  on a compatible system. Depends on versioned Profiles and secret redaction.
-- **System Explain.** Explain provenance and dependencies of managed packages,
-  services and settings. Depends on package metadata and Timeline.
-- **Automation Engine.** Local user-defined events and rules with scoped
-  authority and diagnostics. Evaluate existing schedulers and event tools first.

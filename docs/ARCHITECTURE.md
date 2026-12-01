@@ -98,6 +98,10 @@ The directions below inform design work. Current support is recorded in STATUS.
   from an authorized backend. Explore Rust, Python and Qt according to the
   component's performance, integration and maintenance requirements. Keep
   diagnostics voluntary and local by default. [ADR-009](decisions/0009-privileges.md)
+- **Profile architecture under evaluation.** Use a common package and update
+  base with versioned profile inputs and a shared installer. Apply managed
+  settings through their owning backends. Evaluate the ownership and validation
+  boundaries in the [profile direction](PROFILES.md).
 - **Transactions and variants.** Package and settings backends own validation,
   mutation and recovery. Timeline receives their event records. System
   Branching operates on coherent deployments and only imports explicitly

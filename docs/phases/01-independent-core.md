@@ -42,6 +42,12 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   the declared host matrix. Record what the selected libc and init decisions
   change for subsequent phases. Depends on P01-T05 through P01-T08.
 
+## Scope boundary
+
+The [profile direction](../PROFILES.md) and [idea catalog](../IDEAS.md)
+record later work. Use the existing Independent Core gates and task
+dependencies to resume Phase 01.
+
 ## Risks and exit gate
 
 Host GCC and tool versions, embedded paths and timestamps can influence the
