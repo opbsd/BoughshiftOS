@@ -4,64 +4,60 @@ IDs are stable. Severity describes the consequence in the stated scope. Types
 distinguish reproduced bugs, fixes awaiting integration, functional limits,
 open risks and housekeeping. A risk needs a targeted test before it is called
 a confirmed bug. Closed entries retain their evidence. Source and artifact
-revisions are in the [baseline checkpoint](checkpoints/2026-12-01-baseline-reconciliation.md).
+revisions are in the [internal baseline](checkpoints/2026-12-01-internal-baseline.md).
 
 ## Baseline and release
 
 ### BSH-001
 
-**Medium · Reconciliation · Open · Git/CI**\
-[PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) is open and mergeable. It
-adds 11 commits beyond public Main. Query its current refs and checks before
-choosing the owner-approved route. Resolution is P00-T06.
+**Medium · Reconciliation · Closed · Git/CI**\
+[PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) and
+[PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) merged in order. P00-T06
+recorded the exact revisions, resulting tree and passing checks.
 
 ### BSH-002
 
-**Low · Fixed on candidate · Awaiting integration · Documentation**\
-The roadmap on public Main links to an absent native base checkpoint. Inspect
-`git show origin/main:ROADMAP.md`. The branch links the committed
+**Low · Fixed · Closed · Documentation**\
+The earlier public roadmap linked to an absent native base checkpoint.
+The integrated roadmap links the committed
 [native verification checkpoint](checkpoints/2026-11-30-native-verification.md).
-Resolution is P00-T06.
+P00-T06 recorded integration.
 
 ### BSH-017
 
 **High for release · Governance · Blocked · Licensing**\
-Public Main and the candidate have no project license file or package license
-declaration. GitHub reports no detected license. The preview copies upstream
-notices and license text, while a full source and redistribution audit is open.
-The owner should choose the intended policy after checking rights over
-contributions and the release contents. Compare a permissive license such as
-MIT or Apache-2.0 and reciprocal terms such as GPL-3.0-or-later for original
-project code. Upstream components retain their own terms. P00-T07 records the
-owner decision. P12-T01 gates distribution on the obligation and attribution audit.
+MIT is selected for project-authored code and documentation. License adoption
+and package declarations await permission for the existing contributor work.
+The preview copies upstream notices and license text. Upstream components
+retain their own terms. P00-T07 tracks adoption and P12-T01 tracks the
+attribution and corresponding-source audit.
 
 ### BSH-018
 
-**Low · Housekeeping · Open · Repository**\
-Tracked `.directory` sets the KDE icon to `folder-build`. Inspect
-`git show HEAD:.directory`. Confirm owner intent during P00-T06 before
-removing a tracked file.
+**Low · Housekeeping · Closed · Repository**\
+P00-T06 retained tracked `.directory` as presentation metadata for KDE. It
+sets the folder icon to `folder-build`.
 
 ### BSH-019
 
-**Medium · Documentation · Mitigated locally · Releases**\
+**Medium · Documentation · Mitigated on `main` · Releases**\
 The public prerelease body describes an x86-64 live ISO without identifying
 its Arch base. The current README distinguishes the Arch image from the
 independent preview. Verify against the
 [release](https://github.com/opbsd/BoughshiftOS/releases/tag/v2026.11.30) and
 [historical build record](checkpoints/2026-11-30-live-image.md).
-Public reconciliation is P00-T06 and future release labeling is P12-T03.
+P00-T06 integrated the README clarification. Future release labeling is P12-T03.
 
 ### BSH-020
 
-**Medium · Fixed on candidate · Awaiting integration · Build/workspace**\
-The candidate addresses checkout LF policy, multiarch GCC and static CPython,
+**Medium · Fixed · Closed · Build/workspace**\
+The integrated changes address checkout LF policy, multiarch GCC and static CPython,
 BusyBox login and Unix sockets, Kconfig validation, portable OVMF lookup,
 re-Apply/Undo baseline, killed-write cleanup, long names and CI. See the
 [native verification checkpoint](checkpoints/2026-11-30-native-verification.md)
 and [candidate comparison](https://github.com/opbsd/BoughshiftOS/compare/ba417f0...ba9d854).
 Local engine, build and VM checks passed. Windows execution remains unverified.
-Resolution is P00-T06.
+P00-T06 recorded integration.
 
 ### BSH-022
 
@@ -208,7 +204,7 @@ format and cleanup policy. See the
 
 ### BSH-021
 
-**High · Fixed and verified locally · Awaiting integration · Stale deletion**\
+**High · Fixed and verified · Closed · Stale deletion**\
 In a disposable project, branch a Main file, delete it in Branch and prepare
 that selected deletion. Create a directory at the same path in Branch or
 Trial after preparation. On public Main and the PR head, Apply returned one

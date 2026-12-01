@@ -1,62 +1,56 @@
 # BoughshiftOS status
 
-**Last updated** · 2026-12-01T13:36:58Z\
-**Branch at verification** · `codex/workspace-hardening`\
-**Verified source** · `dbe49597a48a220dc724925956ad0ac82c605e1a` with the P05-T02 engine and test patch recorded in the checkpoint\
-**Current phase** · [Phase 00 · Baseline Reconciliation and Stabilization](docs/phases/00-baseline.md)\
-**Current milestone** · P00-M02 · Protect the baseline and reconcile it\
-**Current phase task** · P00-T06 · BLOCKED\
-**Next actionable task** · P05-T03 · TODO\
-**Last completed task** · P05-T02 · Workspace transaction recovery\
-**Latest checkpoint** · [2026-12-01 · Workspace transaction recovery](docs/checkpoints/2026-12-01-transaction-recovery.md)
+**Last updated** · 2026-12-01T14:00:48Z\
+**Verified source** · `main` at frozen commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
+**Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
+**Current milestone** · P01-M01 · Trace and reproduce the preview\
+**Next actionable task** · P01-T01 · TODO\
+**Last completed task** · P00-T08 · Freeze the internal baseline\
+**Latest checkpoint** · [2026-12-01 · Integrated internal baseline](docs/checkpoints/2026-12-01-internal-baseline.md)
 
 ## Next actionable task
 
-Continue [P05-T03](docs/phases/05-workspace-engine.md#milestone-p05-m01--integrity-and-compatibility).
-Start with `python -m unittest discover -s tests -v -k recorded_branch` and
-inventory the persisted catalog and transaction fields in `Store`. Preserve
-an exact legacy fixture before choosing a format version and an interrupted
-migration and downgrade policy. Recheck Git and overlapping work first.
+Start [P01-T01](docs/phases/01-independent-core.md#milestone-p01-m01--trace-and-reproduce-the-preview).
+Archive the frozen commit into the test workspace. Build twice with separate
+clean work and output directories, identical host tools and a fixed
+`SOURCE_DATE_EPOCH`. Compare the kernel, initramfs, EFI and outer ISO with the
+[reproducibility procedure](docs/TESTING.md#reproducibility). Recheck Git
+and overlapping work first.
 
-## Pending PRs and blockers
+P05-T03 remains the next task on the workspace track. Start with
+`python -m unittest discover -s tests -v -k recorded_branch` and inventory
+the persisted catalog and transaction fields in `Store`.
 
-- [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) is open and mergeable.
-  The candidate equals `origin/native-verification`, 11 commits ahead of
-  `origin/main` at `ba417f0aeae65c025db4e24870539ad375ee4d2d`. P00-T06
-  waits for the owner's integration decision. The verified workspace changes
-  and roadmap are published in draft [PR #2](https://github.com/opbsd/BoughshiftOS/pull/2)
-  against `native-verification`. P00-T08 depends on baseline integration.
-- The project license is unspecified. P00-T07 awaits owner selection and
-  P12-T01 tracks upstream distribution obligations.
-- The native ISO is not bit-for-bit reproducible. The first confirmed cause
-  is outer ISO directory timestamps. Phase 01 owns the fix and further
-  tests. Native graphical runtime, packages and installer are upcoming phases.
+## Integration and open gates
+
+- [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) and
+  [PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) are merged into
+  `main`. P00-T06 and the internal freeze in P00-T08 are verified.
+- MIT is selected for the original project code and documentation.
+  Adoption awaits authority for the existing contributor work in P00-T07.
+  P12-T01 tracks upstream attribution and source distribution obligations.
+- Native ISO reproducibility remains open. Outer ISO directory timestamps
+  were the first confirmed cause. Physical boot, Secure Boot, the native
+  graphical desktop and installation remain unverified.
 
 ## Relevant decisions
 
-- [ADR-001](docs/decisions/0001-independence.md) records the approved
-  independent general-purpose distribution direction. The Arch image is a
-  historical prototype.
-- [ADR-002](docs/decisions/0002-libc.md) keeps the verified static musl
-  preview while evaluating desktop glibc. The desktop ABI and other
-  platform choices remain proposed in the [ADR index](docs/decisions/README.md).
+- [ADR-001](docs/decisions/0001-independence.md) records the independent
+  general-purpose distribution direction. The Arch image is a historical
+  prototype.
+- [ADR-002](docs/decisions/0002-libc.md) keeps the verified static musl preview
+  while evaluating desktop glibc. The desktop ABI and other platform choices
+  remain proposed in the [ADR index](docs/decisions/README.md).
 
 ## Latest test results
 
-- P05-T02 passed 27 engine tests and 4 desktop checks each on offscreen Qt
-  and KDE/Wayland. A disposable ext4 VM disk reproduced real ENOSPC during
-  catalog publication and Main writes. Both scenarios passed after the fix.
-  The checked native ISO also passed UEFI Field Notes as UID 1000.
-- The [guard and conflict checkpoint](docs/checkpoints/2026-12-01-workspace-guards.md)
-  records the P00-T05 and P05-T01 engine, desktop and native guest checks.
-- Public Main, the PR candidate, its CI and the historical Arch package are
-  covered by the [baseline audit](docs/checkpoints/2026-12-01-baseline-reconciliation.md).
-  Physical boot, Secure Boot and native desktop or installation remain
-  unverified. P05-T06 tracks conflict acknowledgement in clients.
-
-## Review branch
-
-[PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) carries the engine,
-tests and roadmap above the `native-verification` candidate. The checkpoint
-identifies each tested source snapshot and its evidence. PR #1 and public
-`main` still point to the revisions from the baseline audit.
+- The frozen tree passed 27 engine tests and 4 desktop checks each on
+  offscreen Qt and KDE/Wayland. The
+  [post-retarget workflow](https://github.com/opbsd/BoughshiftOS/actions/runs/46661108360)
+  passed the engine, desktop, native image and UEFI checks.
+- A downloaded ISO from the same tree passed checksum verification and an
+  independent QEMU/OVMF Field Notes run as UID 1000.
+- The [transaction checkpoint](docs/checkpoints/2026-12-01-transaction-recovery.md)
+  records real ENOSPC for the catalog and Main on a disposable ext4 VM disk.
+  The [baseline audit](docs/checkpoints/2026-12-01-baseline-reconciliation.md)
+  retains the prior candidate and historical Arch package evidence.

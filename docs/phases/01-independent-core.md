@@ -1,9 +1,9 @@
 # Phase 01 · Independent Core
 
-**Status** · TODO\
+**Status** · IN_PROGRESS\
 **Scope** · Consolidate the source-built x86-64 serial preview.\
-**Prerequisites** · P00-T08 for baselining new core changes, plus a supported
-Linux build host, QEMU/OVMF and the [native source lock](../../system/native/sources.lock).\
+**Prerequisites** · The [P00-T08 internal baseline](../checkpoints/2026-12-01-internal-baseline.md),
+a supported Linux build host, QEMU/OVMF and the [native source lock](../../system/native/sources.lock).\
 **Deliverables** · Build manifest and logs, clean and cached build procedure,
 boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 

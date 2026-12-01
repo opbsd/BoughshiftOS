@@ -4,9 +4,9 @@ BoughshiftOS is an independent, general-purpose Linux distribution for user cont
 customization, and reversible experimentation. See the [official vision](VISION.md)
 and [architecture](docs/ARCHITECTURE.md).
 
-**Current phase** · Phase 00, Baseline Reconciliation and Stabilization\
+**Current phase** · Phase 01, Independent Core\
 **Current work** · [STATUS.md](STATUS.md) names the next actionable task and the verified revision.\
-**Latest checkpoint** · [2026-12-01 · Workspace transaction recovery](docs/checkpoints/2026-12-01-transaction-recovery.md)
+**Latest checkpoint** · [2026-12-01 · Integrated internal baseline](docs/checkpoints/2026-12-01-internal-baseline.md)
 
 ## Phases and exit gates
 
@@ -17,10 +17,9 @@ Phase 01 evidence while Phase 00 is open. Phase 05 integrity work may run ahead
 of the native desktop, and compatible hardware probes may run before Phase 11.
 
 - [Phase 00 · Baseline Reconciliation and Stabilization](docs/phases/00-baseline.md) — **IN_PROGRESS**.
-  Reconcile the candidate and document a verifiable baseline, concurrent changes and
-  open defects. P00-M01 audits and documents the candidate. P00-M02 protects and
-  reconciles it.
-- [Phase 01 · Independent Core](docs/phases/01-independent-core.md) — **TODO**.
+  P00-M01 audited and documented the candidate. P00-M02 integrated and froze
+  the internal baseline. License adoption remains open in P00-T07.
+- [Phase 01 · Independent Core](docs/phases/01-independent-core.md) — **IN_PROGRESS**.
   Build from documented independent inputs and pass automated UEFI console checks on
   a supported build host. P01-M01 traces and reproduces the preview, and P01-M02
   qualifies the core decisions and console. New core work uses the reconciled Phase

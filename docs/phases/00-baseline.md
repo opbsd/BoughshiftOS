@@ -31,25 +31,23 @@ owner decision on the reconciliation route. The historical Arch prerelease remai
   Trial output still pass. The engine, offscreen, Wayland and native UEFI
   Field Notes checks passed on the revised source. See the
   [verification checkpoint](../checkpoints/2026-12-01-workspace-guards.md).
-- **P00-T06 — BLOCKED.** The owner chooses how to integrate PR #1, the guard
-  from P00-T05 and the roadmap work. Recheck base/head and changes before using
-  the approved route. Acceptance is a traceable candidate on the approved ref
-  with the required checks passing. Remote mutations require explicit authority.
-- **P00-T07 — BLOCKED.** Present project licensing options and independently
-  audit upstream distribution obligations. The owner selects the project's
-  license and confirms authority over contributions before adding terms.
-  Depends on P00-T01. Scope and unresolved release obligations also belong
-  in [Phase 12](12-release-readiness.md).
-- **P00-T08 — TODO.** Freeze the internal baseline after P00-T05 and P00-T06.
-  Record the exact Git tree, verified artifacts and evidence, and resolve or
-  explicitly carry any outstanding issues. P00-T07 can remain open for
-  internal work. Public release follows the Phase 12 license gate.
+- **P00-T06 — VERIFIED.** The authorized route merged PR #1, then retargeted
+  PR #2 to `main` and merged it after checking the exact resulting tree and
+  passing CI. The merge commits preserve the review history. See the
+  [internal baseline checkpoint](../checkpoints/2026-12-01-internal-baseline.md).
+- **P00-T07 — BLOCKED.** MIT is selected for project-authored code and
+  documentation. Confirm permission for the existing contributor work
+  before adopting the terms. The preliminary inventory reviewed the
+  notices for the four locked upstream components. Attribution and
+  corresponding-source evidence remain open in [Phase 12](12-release-readiness.md).
+- **P00-T08 — VERIFIED.** Freeze the [internal baseline](../checkpoints/2026-12-01-internal-baseline.md)
+  after P00-T05 and P00-T06. The checkpoint records the exact integrated
+  commit and tree, the independently booted ISO and the remaining issues.
+  P00-T07 remains open while internal Phase 01 work proceeds.
 
 ## Risks and exit gate
 
-Remote refs may drift. PR CI tests the synthetic merge commit. Native ISO
-reproducibility remains open, and the verified workspace guard awaits
-integration. Keep the release and tests linked to exact inputs. This phase
-exits when the owner-approved baseline is traceable, concurrent work is
-reconciled, the review guard passes, and the audit and license disposition
-are recorded.
+The verified internal baseline and integrated review guard unlock Phase 01.
+Native ISO reproducibility and public license adoption remain open. Keep
+the release and tests linked to exact inputs. The remaining Phase 00 work
+is the contributor permission and license disposition in P00-T07.
