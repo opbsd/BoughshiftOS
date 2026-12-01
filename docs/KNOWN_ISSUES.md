@@ -61,20 +61,21 @@ P00-T06 recorded integration.
 
 ### BSH-022
 
-**Medium · Supply-chain risk · Open · Build/CI**\
-Native builds verify locked SHA-256 digests, while upstream authenticity
-evidence and a complete host build manifest are absent from the job. Actions
-use mutable major-version tags, runner package versions float, and the Python
-job installs a dependency range. Existing controls include read-only workflow
-permissions and checkout without persisted credentials. Capture exact inputs
-and evaluate action pinning and trust provenance in P01-T04. P12-T01 and
-P12-T02 cover release evidence, signing and security updates.
+**Medium · Supply-chain risk · Open with mitigations · Build/CI**\
+P01-T04 records the build inputs and verifies the source lock on every
+build. The [source audit](checkpoints/2026-12-02-native-provenance.md#upstream-checks)
+verifies publisher signatures for Linux, musl and CPython. BusyBox and the
+three patches have publisher-side byte checks. The workflow pins its
+Actions and captures runner package versions. Runner package versions still
+float, the Python job installs a dependency range, and publisher evidence
+is reviewed separately when changing the source lock. P12-T01 and P12-T02
+cover release evidence, signing and security updates.
 
 ## Native preview
 
 ### BSH-003
 
-**Medium · Fix verified locally · Integration open · ISO reproducibility**\
+**Medium · Fix verified and integrated · ISO reproducibility**\
 Two CI runs on the same source tree produced distinct ISO digests. Both
 artifacts pass their recorded checksums. The extracted EFI images are
 identical. Only 26 bytes differ in directory and Rock Ridge timestamp
@@ -88,7 +89,7 @@ clock and UID/GID changes on one Ubuntu host. See the
 
 ### BSH-004
 
-**Medium · Fix verified locally · Integration open · Initramfs reproducibility**\
+**Medium · Fix verified and integrated · Initramfs reproducibility**\
 Two clean builds of the frozen baseline at different work paths produced
 different initramfs payloads. The archives agree on entry order, owners,
 modes and times. The stripped static CPython executable contains the
@@ -100,7 +101,7 @@ contain the work path. Builds at paths of different lengths matched. See the
 
 ### BSH-005
 
-**Medium · Fixed on review branch · Pending integration · Build cache**\
+**Medium · Fix verified and integrated · Build cache**\
 The old builder reused extracted sources, a musl patch marker and the CPython
 Makefile after locked inputs changed. P01-T03 ties the managed work tree to
 the source lock, builder, native configuration and tracked build tools and
@@ -157,7 +158,7 @@ P01-T09, and media and physical boot in P11-T01.
 
 ### BSH-024
 
-**Low · Fix verified locally · Integration open · Build reproducibility**\
+**Low · Fix verified and integrated · Build reproducibility**\
 BusyBox formats its build timestamp with local time, so the host time zone
 changed the version banner even with a fixed `SOURCE_DATE_EPOCH`. A build with
 `TZ=Europe/Rome` differed from a `TZ=UTC` build by 4 initramfs bytes in

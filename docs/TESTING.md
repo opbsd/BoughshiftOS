@@ -41,8 +41,8 @@ python tools/run_native_vm.py --check --log "$scratch/out/qemu-serial.log" \
     "$scratch/out/boughshift-native-0.1.0-x86_64.iso"
 ```
 
-Record compiler and build tools, seven verified source inputs, boot layout
-and serial log. Require UEFI, UID 1000 and the `BOUGHSHIFT_NATIVE_CHECK_OK`
+Preserve `build-info.txt`, the source lock, resolved configurations,
+boot layout and serial log. Require UEFI, UID 1000 and the `BOUGHSHIFT_NATIVE_CHECK_OK`
 marker after Field Notes. The QEMU runner uses an isolated variables file
 and 512 MiB RAM. It chooses KVM when usable by its file access test and
 otherwise TCG. The check uses no disk, no NIC and Secure Boot disabled.
@@ -172,13 +172,37 @@ run changes the tree. Copy the seven verified files into a separate
 
 ## Security and integrity
 
-Treat locked checksums, upstream signatures and release signatures as
-separate assertions. Verify negative cases in disposable caches or VM images.
-For a source-lock check, use a temporary cache derived from the verified
-inputs, alter a test copy and confirm the build replaces it only with an input
-matching the lock or fails clearly. Review changes to CI permissions and
-dependencies. Keep fixture packages and keys separate from production trust.
+Verify negative cases in disposable caches or VM images. Review changes to CI
+permissions and dependencies. Keep fixture packages and keys separate from
+production trust.
 
 Check non-root operation, rejected symlinks, exact selected paths, stale
 plans and recovery that preserves later edits. Validate the applicable
 privilege and threat model before enabling new host-facing behavior.
+
+### Native source verification
+
+The builder checks the seven source files against SHA-256 digests in
+[`sources.lock`](../system/native/sources.lock), before it can modify the
+managed tree. CI restores only archive and patch files. The cache key is the
+lock digest, and restores still pass through the same checks as downloads.
+
+Copy the verified downloads to a private `XDG_CACHE_HOME`. Corrupt a cache
+entry and run with the same build directory and separate output. Verify the
+refetched file against the lock and compare the completed image and its
+stage hashes. Repeat with a failing download or a disposable `curl` fixture
+that returns the wrong bytes. Require failure before extraction, an
+unchanged build-tree state, and preserved last successful output. Repeat
+with missing, duplicate or malformed lock rows in a disposable checkout.
+
+When reviewing changes to the lock, use a separate keyring and verify the
+downloaded bytes against upstream evidence before accepting the new digests.
+Use Linux's detached OpenPGP signature on the decompressed tar stream,
+musl's detached OpenPGP signature on the compressed archive, and CPython's
+Sigstore bundle with the release manager identity and issuer published for
+the release series. Compare BusyBox to its published SHA-256 sidecar and
+match each musl patch to the cited upstream mailing-list attachment.
+Record the exact artifacts, signer fingerprints or identity, and results.
+The [P01-T04 checkpoint](checkpoints/2026-12-02-native-provenance.md#upstream-checks)
+records the checks for the current lock. Build-time digest checks and the
+source audit cover separate steps. Release signing is tracked in Phase 12.

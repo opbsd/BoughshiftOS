@@ -51,8 +51,12 @@ Begin here in every session, regardless of agent, model, account, or chat histor
   destructive cases. Protect user data and secrets, and use minimum privilege.
 - Apply owner direction, vision, accepted ADRs, integrity invariants, the
   roadmap, and current tasks in that order. Escalate material conflicts with
-  the owner. Obtain explicit authority for commits, pushes, merges, PR closure,
-  licensing decisions, and irreversible project changes.
+  the owner. The owner authorizes publishing completed and verified project
+  changes on GitHub. Commit and push them, review the pull request diff against
+  its target branch, and merge when integration is needed and the checks pass.
+  Obtain separate authority to close a pull request without merging, make
+  licensing decisions, or perform irreversible project changes beyond that
+  workflow.
 
 ## Hand off
 

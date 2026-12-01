@@ -25,9 +25,21 @@ checks the exact sources listed in [`sources.lock`](sources.lock).
 
 Artifacts appear in `dist/native/` with the ISO checksum, resolved kernel and
 BusyBox configurations, source lock, build information, and UEFI boot
-report. Set `JOBS` to control compilation parallelism. Downloaded sources are
+report. `build-info.txt` records the checkout revision when available,
+the exact project inputs, build settings, host tool versions and executable
+digests, verified source lock, and hashes of the kernel, both initramfs
+representations, EFI image, ISO and auxiliary build files. CI also uploads the
+runner image and package versions, build log and QEMU serial log. This
+evidence describes the build that ran. Host packages and headers still depend
+on the build host.
+
+Set `JOBS` to control compilation parallelism. Downloaded sources are
 cached under `${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources`, and the
-default build directory is `build/native/`.
+default build directory is `build/native/`. Every build verifies all seven
+source files in private staging before using them. A cache entry with a bad
+digest is replaced only after a fresh HTTPS download passes the lock.
+See the [source verification procedure](../../docs/TESTING.md#native-source-verification)
+for upstream signatures and checksum evidence.
 
 The builder manages `build-tree/` inside the build directory. It reuses that
 tree after a successful build when the source lock, builder, native
