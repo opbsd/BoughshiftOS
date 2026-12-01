@@ -94,20 +94,54 @@ installer experiments.
 
 ## Reproducibility
 
-Use two new work and output directories with identical source tree, fixed
-host tools, `SOURCE_DATE_EPOCH`, UID policy and build parameters. Save both
-checksums and compare artifacts. Repeat with deliberate variations in work
-path, time and host separately.
+Archive the intended Git revision and build from that archive with two new
+work and output directories. Use the same host tool versions, verified source
+inputs, `SOURCE_DATE_EPOCH`, UID/GID, locale, time zone and job count in each
+build. Record the paths and build times. Verify each ISO against its own
+`SHA256SUMS`, then compare the four stages independently.
+
+```sh
+revision=93db178dc315911929b255d025270d3a5b12d9e7
+scratch=$(mktemp -d)
+mkdir "$scratch/source"
+git archive "$revision" | tar -xf - -C "$scratch/source"
+for run in a b; do
+    LC_ALL=C TZ=UTC JOBS=8 SOURCE_DATE_EPOCH=1795996800 \
+        BOUGHSHIFT_NATIVE_BUILD_DIR="$scratch/$run/work" \
+        "$scratch/source/tools/build_native.sh" "$scratch/$run/out"
+    (cd "$scratch/$run/out" && sha256sum -c SHA256SUMS)
+done
+```
+
+- Kernel artifacts are under `work/kernel/arch/x86/boot/bzImage`.
+- `work/kernel/usr/initramfs_inc_data` is the gzip payload linked into the
+  kernel. Check that it decompresses to `work/kernel/usr/initramfs_data.cpio`.
+  Compare both hashes and use `cpio -itv --numeric-uid-gid` to inspect entry
+  order, owners, modes and times if either differs. Compare the contents of
+  changed entries.
+- Extract the EFI boot image from each ISO with
+  `xorriso -osirrox on -indev IMAGE -extract /efi.img OUTPUT`.
+  Extract the EFI executable with
+  `mcopy -i OUTPUT ::/EFI/BOOT/BOOTX64.EFI BOOTX64.EFI` and compare it with
+  the corresponding kernel. Inspect FAT metadata separately if needed.
+- For the outer ISO, use `cmp -l` for byte offsets and
+  `xorriso -indev IMAGE -pvd_info -lsdl / /efi.img --` for volume and file
+  timestamps and Rock Ridge ownership. Use
+  `xorriso -indev IMAGE -find / -exec report_lba --` to identify payload
+  extents.
+
+Record path, clock and UID/GID variations separately. To examine UID/GID at
+one absolute work path, preserve the first run's artifacts and move its work
+and output directories away before repeating the build there under the
+alternate identity. Record whether the alternate identity used a user
+namespace. A fixed-input repack of the EFI image can isolate outer ISO
+metadata from changes in the embedded payload.
 
 For the known CI case, download both
 [built artifacts](checkpoints/2026-12-01-baseline-reconciliation.md#ci-artifacts-and-reproducibility)
 with `gh run download RUN_ID -R opbsd/BoughshiftOS -n boughshift-native -D DIRECTORY`.
-Use each artifact's `SHA256SUMS`, then compare the ISOs with `cmp -l`.
-Use `xorriso -indev IMAGE -pvd_info` and `-lsdl / /efi.img` to inspect ISO
-metadata. To compare the embedded EFI image, extract it with
-`xorriso -osirrox on -indev IMAGE -extract /efi.img OUTPUT` and compare
-its hash across runs. If EFI differs, compare its kernel file and then the
-embedded initramfs contents, order, modes, owners and timestamps separately.
+Verify each artifact against its own `SHA256SUMS` before applying the same
+ISO and EFI checks to those artifacts.
 
 ## Security and integrity
 

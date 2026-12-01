@@ -3,7 +3,8 @@
 BoughshiftOS is an independent, general-purpose Linux distribution in development.
 Its goals are user control, customization, transparent system changes, and
 reversible experimentation. See the [project vision](VISION.md),
-[current status](STATUS.md), and [roadmap](ROADMAP.md).
+[current status](STATUS.md), and [roadmap](ROADMAP.md). Contributors can start
+with the [repository handoff instructions](AGENTS.md).
 
 The independent x86-64 preview boots to a serial console and runs the Field Notes
 workflow as a regular user. It uses upstream Linux, musl, BusyBox, and CPython
@@ -61,7 +62,8 @@ deletions and conflicts. The **Trial** menu contains discard, undo and recovery.
 - A trial stays available until you discard it. Apply rechecks main and the
   selected branch files. Edits to existing reviewed files in the trial require
   a new trial. Extra files produced in the trial, such as build output, stay
-  there. See the [known stale-deletion edge case](docs/KNOWN_ISSUES.md#bsh-021).
+  there. If a reviewed deletion path becomes a directory in Branch or Trial,
+  Apply refuses the stale Trial. [Stale deletion guard](docs/KNOWN_ISSUES.md#bsh-021)
 - The latest integration per project can be undone if its affected paths still
   match the applied versions. Writes are replaced atomically per file. If an
   interruption leaves a pending journal, **Recover Integration** rolls it
