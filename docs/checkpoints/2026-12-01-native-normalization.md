@@ -147,6 +147,17 @@ and each ISO passed its `SHA256SUMS`. Each ISO also passed the UEFI and
 Field Notes check on the first attempt. The serial logs have SHA-256
 beginning `248a9dca`, `e8247e37` and `aa2417cd`. The engine tests passed again.
 
+## CI
+
+The change was committed as `aab13e8866d85541bdd08ca35bf89455a1e9b9d3` and
+opened as [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5). The
+[push](https://github.com/opbsd/BoughshiftOS/actions/runs/46744438405) and
+[pull request](https://github.com/opbsd/BoughshiftOS/actions/runs/46744452969)
+runs passed the engine, desktop, native image and UEFI checks on the
+Ubuntu 24.04 runner. Both downloaded ISOs passed their checksums and equal
+the WSL ISO byte for byte. The runner reports GCC `13.3.0-6ubuntu2~24.04.1`,
+the same compiler package, with the runner's own build path and job count.
+
 ## Boot
 
 A and B passed `tools/run_native_vm.py --check` on the first attempt, as did
@@ -168,9 +179,9 @@ All 27 workspace engine tests passed with the system Python 3.12.3.
   absolute path. Building the base tree again with the candidate fails with
   `Build path found in .../usr/bin/python3`. Use a new build directory once.
   The broader invalidation policy is P01-T03.
-- The claim covers this WSL host and toolchain. Different compiler versions
-  were not compared, and the Arch host and CI were not rerun. The earlier
-  Arch digests were not expected to match.
+- The claim covers the WSL host and the Ubuntu 24.04 CI runner, which share
+  compiler version 13.3.0. Different compiler versions were not compared, and
+  the Arch host was not rerun. The earlier Arch digests were not expected to match.
 - TCG, physical boot, Secure Boot and the desktop checks were not run.
   The KVM startup timeouts recorded on Arch did not occur in these six
   boots, which does not explain them.

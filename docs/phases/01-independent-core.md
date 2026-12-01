@@ -16,7 +16,8 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 - **P01-T02 — VERIFIED.** The builder normalizes outer ISO timestamps and Rock
   Ridge ownership, and the static CPython executable no longer contains its
   work path. Clean builds on one Ubuntu 24.04 WSL host matched at all four
-  stages and booted through UEFI and Field Notes. A variation build found a
+  stages and booted through UEFI and Field Notes. CI produced the same ISO.
+  A variation build found a
   time zone dependency, [BSH-024](../KNOWN_ISSUES.md#bsh-024), which was also
   fixed and retested.
   See the [normalization checkpoint](../checkpoints/2026-12-01-native-normalization.md).

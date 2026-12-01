@@ -34,7 +34,8 @@ the persisted catalog and transaction fields in `Store`.
   Adoption awaits authority for the existing contributor work in P00-T07.
   P12-T01 tracks upstream attribution and source distribution obligations.
 - The native image was reproducible across clean builds on one Ubuntu
-  24.04 WSL host. Other hosts and toolchains remain open. Physical boot,
+  24.04 WSL host and the Ubuntu 24.04 CI runner, with the same GCC 13.3.0.
+  Other toolchains remain open. Physical boot,
   Secure Boot, the native graphical desktop and installation remain
   unverified.
 
@@ -52,8 +53,9 @@ the persisted catalog and transaction fields in `Store`.
 - Two clean builds of the P01-T02 candidate matched at all four stages on
   Ubuntu 24.04 WSL. Both passed their checksums and the QEMU/KVM/OVMF
   UID 1000 Field Notes check. A longer-path, UID/GID 1001, 12-job,
-  `TZ=Europe/Rome` build of the final candidate also matched and booted. Engine
-  tests passed (27). See the
+  `TZ=Europe/Rome` build of the final candidate also matched and booted. The
+  ISOs of both [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) CI runs
+  equal them byte for byte. Engine tests passed (27). See the
   [normalization checkpoint](docs/checkpoints/2026-12-01-native-normalization.md).
 - Two clean builds from the frozen source passed their ISO checksums and
   the QEMU/OVMF UEFI and UID 1000 Field Notes check. Kernel, initramfs,
