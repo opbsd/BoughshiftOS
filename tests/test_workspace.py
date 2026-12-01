@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from boughshift.demo import create_demo
-from boughshift.filesystem import WorkspaceError, read_json, write_json
-from boughshift.workspace import Store
+from boughshift.filesystem import WorkspaceError, read_json, walk_tree, write_json
+from boughshift.workspace import StaleTrialError, Store
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -116,10 +116,110 @@ class WorkspaceTests(unittest.TestCase):
     def test_selection_rejects_file_directory_collision(self):
         (self.branch / "theme.txt").unlink()
         self.write(self.branch, "theme.txt/folder-file.txt", "inside\n")
-        self.assertEqual({c.status for c in self.review().values()}, {"Conflict"})
+        collision = self.review()["theme.txt"]
+        self.assertEqual(collision.status, "Conflict")
+        self.assertFalse(collision.acknowledgeable)
         with self.assertRaisesRegex(WorkspaceError, "conflicts"):
             self.prepare("theme.txt")
+        with self.assertRaisesRegex(WorkspaceError, "acknowledgement"):
+            self.store.prepare(self.project, self.branch_id, ["theme.txt"],
+                               acknowledged_conflicts=[collision])
         self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
+
+    def test_conflict_acknowledgement_preserves_branch_baselines_through_apply_and_undo(self):
+        second = self.store.create_branch(self.project, "Morning")
+        self.write(self.store.branch_path(self.project, second), "theme.txt", "morning\n")
+        self.write(self.main, "theme.txt", "high contrast\n")
+        self.write(self.main, "project.txt", "stable with hotfix\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.write(self.branch, "project.txt", "unselected branch edit\n")
+
+        conflict = self.review()["theme.txt"]
+        second_before = self.store.list_projects()[self.project]["branches"][second]
+        self.assertFalse(conflict.selectable)
+        self.assertTrue(conflict.acknowledgeable)
+        with self.assertRaisesRegex(WorkspaceError, "conflicts"):
+            self.prepare("theme.txt")
+        trial = self.store.prepare(self.project, self.branch_id, ["theme.txt"],
+                                   acknowledged_conflicts=[conflict])
+        self.assertEqual((trial / "theme.txt").read_text(), "dark\n")
+        self.assertEqual((trial / "project.txt").read_text(), "stable with hotfix\n")
+        self.assertEqual((self.main / "theme.txt").read_text(), "high contrast\n")
+        self.assertEqual(self.review()["theme.txt"], conflict)
+
+        self.assertEqual(self.apply(), 1)
+        self.assertEqual((self.main / "theme.txt").read_text(), "dark\n")
+        self.assertEqual((self.main / "project.txt").read_text(), "stable with hotfix\n")
+        self.store.discard_trial(self.project, self.branch_id)
+        self.write(self.branch, "theme.txt", "darker\n")
+
+        restarted = Store(self.store.root)
+        self.assertEqual({change.path: change.status for change in restarted.review(self.project, self.branch_id)},
+                         {"project.txt": "Conflict", "theme.txt": "Modified"})
+        self.assertEqual([change.status for change in restarted.review(self.project, second)], ["Conflict"])
+        self.assertEqual(restarted.list_projects()[self.project]["branches"][second], second_before)
+        self.assertEqual(restarted.undo(self.project), 1)
+        self.assertEqual((self.main / "theme.txt").read_text(), "high contrast\n")
+        self.assertEqual((self.branch / "theme.txt").read_text(), "darker\n")
+        self.assertEqual(self.review()["theme.txt"].status, "Conflict")
+        self.assertEqual([change.status for change in restarted.review(self.project, second)], ["Conflict"])
+        self.assertEqual(restarted.list_projects()[self.project]["branches"][second], second_before)
+
+    def test_conflict_acknowledgement_requires_selected_path_and_fresh_review(self):
+        self.write(self.main, "theme.txt", "high contrast\n")
+        self.write(self.branch, "theme.txt", "dark\n")
+        self.write(self.branch, "route.txt", "10:00\n")
+        catalog_before = self.store.catalog.read_bytes()
+        conflict = self.review()["theme.txt"]
+        with self.assertRaisesRegex(WorkspaceError, "acknowledgement"):
+            self.store.prepare(self.project, self.branch_id, ["route.txt"],
+                               acknowledged_conflicts=[conflict])
+        for root in (self.main, self.branch):
+            with self.subTest(root=root.name):
+                conflict = self.review()["theme.txt"]
+                self.write(root, "theme.txt", "edited after review\n" + root.name)
+                with self.assertRaisesRegex(WorkspaceError, "acknowledgement"):
+                    self.store.prepare(self.project, self.branch_id, ["theme.txt"],
+                                       acknowledged_conflicts=[conflict])
+        self.assertEqual(self.store.catalog.read_bytes(), catalog_before)
+
+    def test_conflict_acknowledgement_allows_a_reviewed_deletion(self):
+        self.write(self.main, "obsolete.txt", "new Main content\n")
+        (self.branch / "obsolete.txt").unlink()
+        conflict = self.review()["obsolete.txt"]
+        trial = self.store.prepare(self.project, self.branch_id, ["obsolete.txt"],
+                                   acknowledged_conflicts=[conflict])
+        self.assertFalse((trial / "obsolete.txt").exists())
+        self.assertEqual(self.apply(), 1)
+        self.assertFalse((self.main / "obsolete.txt").exists())
+        self.assertEqual(self.store.undo(self.project), 1)
+        self.assertEqual((self.main / "obsolete.txt").read_text(), "new Main content\n")
+
+    def assert_stale_deletion_preserves_state(self):
+        main_before = walk_tree(self.main)
+        catalog_before = self.store.catalog.read_bytes()
+        base = self.branch.parent / "base.json"
+        base_before = base.read_bytes()
+        with patch.object(self.store, "_integrate", wraps=self.store._integrate) as integrate:
+            with self.assertRaisesRegex(StaleTrialError, r"obsolete\.txt"):
+                self.apply()
+            integrate.assert_not_called()
+        self.assertEqual(walk_tree(self.main), main_before)
+        self.assertEqual(self.store.catalog.read_bytes(), catalog_before)
+        self.assertIsNone(self.store.list_projects()[self.project]["pending"])
+        self.assertEqual(base.read_bytes(), base_before)
+
+    def test_selected_deletion_rejects_directory_in_branch_after_prepare(self):
+        (self.branch / "obsolete.txt").unlink()
+        self.prepare("obsolete.txt")
+        (self.branch / "obsolete.txt").mkdir()
+        self.assert_stale_deletion_preserves_state()
+
+    def test_selected_deletion_rejects_directory_in_trial_after_prepare(self):
+        (self.branch / "obsolete.txt").unlink()
+        trial = self.prepare("obsolete.txt")
+        self.write(trial, "obsolete.txt/render.txt", "temporary output\n")
+        self.assert_stale_deletion_preserves_state()
 
     def test_undo_preserves_later_edits(self):
         self.write(self.branch, "theme.txt", "dark\n")
