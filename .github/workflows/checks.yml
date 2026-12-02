@@ -89,3 +89,31 @@ jobs:
           name: boughshift-native
           path: dist/native/
           retention-days: 14
+
+  bootstrap:
+    name: Isolated musl bootstrap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Fetch and verify bootstrap inputs
+        run: ./tools/check_bootstrap_toolchain.sh fetch "$RUNNER_TEMP/bootstrap-inputs"
+      - name: Build and verify the target without network access
+        shell: bash
+        run: |
+          mkdir -p dist/bootstrap
+          ./tools/check_bootstrap_toolchain.sh check "$RUNNER_TEMP/bootstrap-inputs" dist/bootstrap/evidence \
+              2>&1 | tee dist/bootstrap/build.log
+          (cd dist/bootstrap/evidence && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: boughshift-bootstrap-evidence
+          path: |
+            dist/bootstrap/
+            !dist/bootstrap/evidence/abi-probe
+            !dist/bootstrap/evidence/busybox
+            !dist/bootstrap/evidence/sysroot.tar
+          retention-days: 14

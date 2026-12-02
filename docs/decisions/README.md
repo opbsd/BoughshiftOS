@@ -6,7 +6,7 @@ history and link its replacement. Link decision work to phase task IDs.
 
 - [ADR-001 · Distribution independence](0001-independence.md) — **Accepted**
 - [ADR-002 · libc and desktop ABI](0002-libc.md) — **Proposed**
-- [ADR-003 · Toolchain and self-hosting](0003-toolchain.md) — **Proposed**
+- [ADR-003 · Toolchain and self-hosting](0003-toolchain.md) — **Accepted for x86-64 bootstrap experiments**
 - [ADR-004 · Init and service management](0004-init.md) — **Proposed**
 - [ADR-005 · Package ecosystem](0005-package-ecosystem.md) — **Proposed**
 - [ADR-006 · Filesystem and deployment layout](0006-filesystem.md) — **Proposed**

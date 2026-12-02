@@ -48,6 +48,47 @@ and 512 MiB RAM. It chooses KVM when usable by its file access test and
 otherwise TCG. The check uses no disk, no NIC and Secure Boot disabled.
 Confirm the actual firmware and accelerator from the environment or logs.
 
+### Isolated musl bootstrap
+
+On x86-64 Linux, use Docker and curl. Allow about 2 GiB of temporary
+container space per run, plus the image and download cache. The acquisition
+step requires HTTPS access. The build rechecks private copies of the inputs
+inside a network-disabled, digest-pinned container.
+
+```sh
+scratch=$(mktemp -d)
+./tools/check_bootstrap_toolchain.sh fetch "$scratch/inputs"
+for run in a b; do
+    ./tools/check_bootstrap_toolchain.sh check "$scratch/inputs" "$scratch/$run"
+    (cd "$scratch/$run" && sha256sum -c SHA256SUMS)
+done
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+```
+
+Compare the static sysroot tar, the C probe and BusyBox. Inspect
+`bootstrap-info.txt` for the expected container, input checksums,
+compiler target and sysroot, package inventory and seed host dependencies.
+`probe-headers.txt` records the Linux and musl headers. Both linker traces
+must use the rebuilt libc and its startup files and resolve absolute link
+inputs only within the new sysroot or the seed target GCC runtime directory.
+The ELF reports and runtime logs verify static x86-64 executables.
+
+For a negative test, alter the SDK archive in a disposable copy of the
+input directory. With a fresh output directory, require checksum rejection
+before any source extraction and an empty output. Confirm the original
+inputs remain valid with the fetch command.
+
+For a native runtime check, extract and verify `BOOTX64.EFI` from the
+baseline ISO as in [Reproducibility](#reproducibility). Prepare a separate
+`newc` initramfs containing the rebuilt `bin/busybox` and the probe at
+`usr/bin/bootstrap-probe`, with root ownership. Use that kernel and overlay
+with QEMU's `-kernel` and `-initrd` options alongside the offline OVMF
+settings from [the VM runner](../tools/run_native_vm.py). Check EFI and
+UID 1000, run the probe, compare both guest files against `SHA256SUMS`
+using Python's `hashlib`, and run `boughshift-demo`. The external
+initramfs replaces BusyBox in that guest while the regular ISO test checks
+the packaged artifact. See the [toolchain checkpoint](checkpoints/2026-12-02-bootstrap-toolchain.md).
+
 ## Recovery
 
 ```sh

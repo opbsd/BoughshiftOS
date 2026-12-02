@@ -4,18 +4,19 @@
 **Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M02 · Core decisions and console\
-**Next actionable task** · P01-T05 · TODO\
-**Last completed task** · P01-T04 · Record native build provenance and verify locked inputs\
-**Latest engineering checkpoint** · [2026-12-02 · Native build provenance and source verification](docs/checkpoints/2026-12-02-native-provenance.md)\
+**Next actionable task** · P01-T06 · TODO\
+**Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
+**Latest engineering checkpoint** · [2026-12-02 · Isolated musl bootstrap toolchain](docs/checkpoints/2026-12-02-bootstrap-toolchain.md)\
 **Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
 
 ## Next actionable task
 
-Start P01-T05 with [ADR-003](docs/decisions/0003-toolchain.md) and the
-native build manifest. Inventory the current bootstrap inputs with
-`gcc -dumpmachine`, `gcc -print-sysroot`, `gcc -print-search-dirs`
-and `ld -V`. Record the host dependencies before choosing and testing an
-isolated bootstrap toolchain.
+Start P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation)
+and the [toolchain contract](docs/decisions/0003-toolchain.md). Re-run the
+isolated bootstrap check as the static reference. Lock a separate glibc
+seed and sysroot and start with a dynamic C probe. Record the ELF
+interpreter, needed libraries and symbol versions, then run it inside the
+target guest.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -47,9 +48,15 @@ the persisted catalog and transaction fields in `Store`.
 - [ADR-002](docs/decisions/0002-libc.md) keeps the verified static musl preview
   while evaluating desktop glibc. The desktop ABI and other platform choices
   remain proposed in the [ADR index](docs/decisions/README.md).
+- [ADR-003](docs/decisions/0003-toolchain.md) accepts a pinned x86-64
+  bootstrap environment and defines the distinct sysroots for ABI trials.
 
 ## Latest test results
 
+- P01-T05 built the static sysroot, C probe and BusyBox twice from
+  verified inputs in the pinned build environment. The payloads matched
+  byte for byte, and both executables ran as UID 1000 in the offline
+  UEFI guest. See the [bootstrap checkpoint](docs/checkpoints/2026-12-02-bootstrap-toolchain.md).
 - P01-T04 independently verified the native manifest and exercised rejection
   and repair with a disposable source cache. The clean and warm builds
   reproduced the preceding Arch ISO, and the clean ISO passed UEFI, UID 1000

@@ -58,6 +58,11 @@ linked statically against musl built from the locked source. The build checks
 that neither executable has an ELF interpreter or dynamic library
 dependencies. The guest includes project files and upstream components.
 
+The [isolated musl bootstrap check](../../docs/TESTING.md#isolated-musl-bootstrap)
+provides a separate GCC/binutils and sysroot recipe for ABI experiments.
+See the [toolchain decision](../../docs/decisions/0003-toolchain.md) for the
+build, host and target contracts.
+
 ## Boot and check
 
 Run the serial preview in QEMU using x86-64 OVMF firmware. The runner finds the
