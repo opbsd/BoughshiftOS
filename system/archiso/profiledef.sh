@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
-iso_name="boughshift"
+iso_name="rootweave"
 iso_version="$(date -u --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
-iso_label="BOUGHSHIFT_${iso_version//./}"
-iso_publisher="Boughshift OS"
-iso_application="Boughshift OS Live"
-install_dir="boughshift"
+iso_label="ROOTWEAVE_${iso_version//./}"
+iso_publisher="RootWeave"
+iso_application="RootWeave Live"
+install_dir="rootweave"
 arch="x86_64"
 buildmodes=('iso')
 bootmodes=('uefi.systemd-boot')

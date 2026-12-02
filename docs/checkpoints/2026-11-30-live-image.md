@@ -4,15 +4,15 @@
 
 ## Live image milestone
 
-The Archiso profile starts Plasma Wayland and Boughshift as the regular
-`boughshift` user. The live overlay has a 1 GiB limit. The first test image
+The Archiso profile started Plasma Wayland and the desktop prototype
+as the regular live user. The live overlay has a 1 GiB limit. The first test image
 stopped at systemd's timezone prompt. The verified image sets UTC and starts
 the session automatically. [Build and VM instructions](../../system/archiso/README.md)
 
-- Image `dist/live/boughshift-2026.11.30-x86_64.iso`.
+- The 2026-11-30 x86-64 image was built under `dist/live/`.
 - Size 1,755,371,520 bytes.
 - SHA-256 `0c7d524f1635e68d0b80aedf7404c33934375269d8e9f9e073cbb732d0763e82`.
-- Archiso `92-1`, Linux `7.3.6.arch1-2`, Plasma `6.8.3-1` and Boughshift `0.1.0-1`.
+- Archiso `92-1`, Linux `7.3.6.arch1-2`, Plasma `6.8.3-1` and the desktop prototype `0.1.0-1`.
 - The adjacent evidence directory contains the 638-package manifest, build command,
   source profile archive, UEFI boot layout, build log and VM screenshots.
   The archived profile and build script were checked against the workspace source.
@@ -25,7 +25,7 @@ the session automatically. [Build and VM instructions](../../system/archiso/READ
   the UEFI boot catalog and embedded package manifest.
 - Booted the resulting image using x86-64 QEMU/KVM, EDK II UEFI firmware and
   4 GiB of RAM. The offline VM had no network adapter or hard disk. It reached
-  Plasma Wayland and opened Boughshift as UID 1000.
+  Plasma Wayland and opened the prototype as UID 1000.
 - Used keyboard and mouse in the guest to check only `style.css`, prepare the
   trial and open it in Dolphin. Firefox rendered the newer Main headline with
   the dark stylesheet from the branch. Apply listed and copied only

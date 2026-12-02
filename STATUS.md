@@ -1,4 +1,4 @@
-# BoughshiftOS status
+# RootWeave status
 
 **Engineering status as of** · 2026-12-02\
 **Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
@@ -7,7 +7,7 @@
 **Next actionable task** · P01-T06 · TODO\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
 **Latest engineering checkpoint** · [2026-12-02 · Isolated musl bootstrap toolchain](docs/checkpoints/2026-12-02-bootstrap-toolchain.md)\
-**Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
+**Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
@@ -24,12 +24,15 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Integration and open gates
 
-- [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) and
-  [PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) are merged into
+- The distribution and workspace tools use the RootWeave name. The
+  [rename checkpoint](docs/checkpoints/2026-12-02-rootweave-rename.md)
+  records the affected interfaces and verification.
+- [PR #1](https://github.com/opbsd/RootWeave/pull/1) and
+  [PR #2](https://github.com/opbsd/RootWeave/pull/2) are merged into
   `main`. P00-T06 and the internal freeze in P00-T08 are verified.
 - P01-T02 and P01-T03 are integrated through
-  [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) and
-  [PR #6](https://github.com/opbsd/BoughshiftOS/pull/6). The build provenance
+  [PR #5](https://github.com/opbsd/RootWeave/pull/5) and
+  [PR #6](https://github.com/opbsd/RootWeave/pull/6). The build provenance
   work starts from their combined tree at `24ead1f`.
 - MIT is selected for the original project code and documentation.
   Adoption awaits authority for the existing contributor work in P00-T07.
@@ -71,7 +74,7 @@ the persisted catalog and transaction fields in `Store`.
   Ubuntu 24.04 WSL. Both passed their checksums and the QEMU/KVM/OVMF
   UID 1000 Field Notes check. A longer-path, UID/GID 1001, 12-job,
   `TZ=Europe/Rome` build of the final candidate also matched and booted. The
-  ISOs of both [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) CI runs
+  ISOs of both [PR #5](https://github.com/opbsd/RootWeave/pull/5) CI runs
   equal them byte for byte. Engine tests passed (27). See the
   [normalization checkpoint](docs/checkpoints/2026-12-01-native-normalization.md).
 - Two clean builds from the frozen source passed their ISO checksums and
@@ -81,7 +84,7 @@ the persisted catalog and transaction fields in `Store`.
   records each hash and the controls that isolated the differences.
 - The frozen tree passed 27 engine tests and 4 desktop checks each on
   offscreen Qt and KDE/Wayland. The
-  [post-retarget workflow](https://github.com/opbsd/BoughshiftOS/actions/runs/46661108360)
+  [post-retarget workflow](https://github.com/opbsd/RootWeave/actions/runs/46661108360)
   passed the engine, desktop, native image and UEFI checks.
 - A downloaded ISO from the same tree passed checksum verification and an
   independent QEMU/OVMF Field Notes run as UID 1000.

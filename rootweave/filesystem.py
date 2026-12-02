@@ -76,7 +76,7 @@ def walk_tree(root):
                     files[relative] = _read_file(path)
                 else:
                     raise WorkspaceError(f"Unsupported item in {root.name}: {relative}. "
-                                         "Boughshift supports regular files and folders.")
+                                         "RootWeave supports regular files and folders.")
     return Tree(files, frozenset(directories))
 
 
@@ -115,7 +115,7 @@ def make_parents(path):
         sync_directory(folder.parent)
 
 
-def copy_file(source, destination, expected, *, durable=False, prefix=".boughshift-"):
+def copy_file(source, destination, expected, *, durable=False, prefix=".rootweave-"):
     if durable:
         make_parents(destination.parent)
     else:
@@ -151,7 +151,7 @@ def read_json(path):
 
 
 def write_json(path, value):
-    descriptor, temporary = tempfile.mkstemp(prefix=".boughshift-", dir=path.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix=".rootweave-", dir=path.parent)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             json.dump(value, output, sort_keys=True)

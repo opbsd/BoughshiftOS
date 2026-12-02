@@ -8,10 +8,10 @@
 `ba9d854cf3658c647287941c1963084119b94902`, with committed tree
 `02b239004f332c01e77f5dfd0ebeadaef15dbbbb`. The existing local roadmap
 and audit documents were preserved. The workspace changes are in
-[`boughshift/workspace.py`](../../boughshift/workspace.py) and
+[`rootweave/workspace.py`](../../rootweave/workspace.py) and
 [`tests/test_workspace.py`](../../tests/test_workspace.py).
 
-Before edits, GitHub still reported [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1)
+Before edits, GitHub still reported [PR #1](https://github.com/opbsd/RootWeave/pull/1)
 open and mergeable. It was the only open PR. Its head and `native-verification`
 matched local HEAD. Public `main` pointed to
 `ba417f0aeae65c025db4e24870539ad375ee4d2d`, and the PR merge ref to
@@ -50,8 +50,8 @@ Trial output.
   `1e8ca34a10e75680ca6e134aa056784444e92ced9af78a656698b50327f1202d`.
 - The native runner passed through QEMU 11.1.3, KVM and Arch OVMF 202608-1
   with 512 MiB RAM, Secure Boot disabled, and zero guest disks and NICs.
-  The serial transcript reports Linux `6.18.66-boughshift`, Field Notes and
-  `BOUGHSHIFT_NATIVE_CHECK_OK`. The runner checked UEFI and UID 1000. Field
+  The serial transcript reports Linux 6.18.66, Field Notes and
+  the native verification success marker. The runner checked UEFI and UID 1000. Field
   Notes applied only the CSS and restored it on Undo, preserving the Main
   headline and route. A separate serial probe verified the shipped module
   hash and passed both stale-deletion cases.
@@ -83,13 +83,13 @@ branches and a restart. The client workflow is tracked in P05-T06.
 
 ## Verification commands and evidence
 
-- `python -m boughshift --version` reported `Boughshift 0.1.0`.
+- The module entry point reported version 0.1.0.
 - `python -m unittest discover -s tests -v`,
   `QT_QPA_PLATFORM=offscreen python -m tools.check_desktop`, and
   `QT_QPA_PLATFORM=wayland python -m tools.check_desktop` exercised the host.
 - The [native build procedure](../TESTING.md#native-build-and-uefi) ran with
   `JOBS=6` and the default `SOURCE_DATE_EPOCH=1795996800`.
-- The temporary evidence root is `/tmp/boughshift-p00-t05.bFJzhZZJ`.
+- Evidence was captured in a disposable host directory.
   `out/` and `combined-out/` hold the verified images, boot layouts,
   checksums and serial logs. The root holds both source patches and build logs.
 - Bash syntax, Git whitespace and local Markdown link and task checks passed.

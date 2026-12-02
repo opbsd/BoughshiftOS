@@ -5,7 +5,7 @@
 ## Source and scope
 
 The local checkout advanced from `ef7368992a574cdecba01a9437bb2f7a6cb16514` to
-the head of Shonnino's [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5),
+the head of Shonnino's [PR #5](https://github.com/opbsd/RootWeave/pull/5),
 `3d2c5d97c3b2f43c7679d6c4958116d52e07a269`, on a P01-T03 branch. The
 previous head is an ancestor. The native normalization is pending review
 on GitHub. Both native and desktop jobs passed for the PR head.
@@ -27,7 +27,7 @@ completed key matches, Make can reuse generated files. A changed or
 incomplete tree is recreated from the checksum-verified downloads. A
 previous layout can contain a CPython Makefile with an absolute `VPATH`.
 The managed tree has its own layout and leaves those older files in place.
-`BOUGHSHIFT_NATIVE_REBUILD=1` forces a fresh tree after changes to host
+The native rebuild flag forces a fresh tree after changes to host
 headers, libraries or other inputs outside the fingerprint.
 
 ## Host and checks
@@ -40,7 +40,7 @@ Local logs and images are in the ignored `build/p01-t03/` directory.
 The shared download cache was read only for setting up isolated copies.
 
 The ISO downloaded from the
-[PR head push](https://github.com/opbsd/BoughshiftOS/actions/runs/46746088896)
+[PR head push](https://github.com/opbsd/RootWeave/actions/runs/46746088896)
 passed its SHA-256 check
 (`4729cd7729eb70bf6c40f80c372a02f978d074e326c84361e2b90892244d5405`).
 Two KVM boots timed out before the serial prompt. TCG passed UEFI, UID 1000

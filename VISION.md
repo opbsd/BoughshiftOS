@@ -1,10 +1,10 @@
-# BoughshiftOS vision
+# RootWeave vision
 
 **Your system. Your rules.**\
 *An independent Linux distribution built for maximum user control, unrestricted
 customization, transparency, modularity and reversible experimentation.*
 
-BoughshiftOS aims to serve general desktop use, development, gaming, and
+RootWeave aims to serve general desktop use, development, gaming, and
 people who want to inspect or customize the operating system itself. Users
 should be able to understand, modify, remove, and replace components within
 documented technical limits. Defaults should be useful and adjustable. Local
@@ -31,7 +31,7 @@ mandatory accounts, telemetry, commercial services, or a particular desktop.
 
 ## Boundaries
 
-BoughshiftOS will own its distribution layer. Arch, Debian, Ubuntu, Fedora,
+RootWeave will own its distribution layer. Arch, Debian, Ubuntu, Fedora,
 Alpine, Gentoo, and Linux From Scratch are outside that base. Contributors may
 use an existing Linux distribution as a build host. Mature upstream projects
 such as Linux, musl, glibc, Wayland, Qt, and KDE are valid building blocks.
@@ -48,8 +48,8 @@ primary configuration and the reference for a shared base. Evaluate additional
 installer-selectable, user-customizable configurations through declarative
 profiles and modular components on that base. See the [profile direction](docs/PROFILES.md).
 
-Keep RootWeave as a proposed future name pending a separate owner decision.
-Use BoughshiftOS as the current project name. [Naming proposal](docs/IDEAS.md#idea-015--rootweave-name)
+RootWeave is the name of the distribution and its workspace tools.
+[Naming decision](docs/IDEAS.md#idea-015--rootweave-name)
 
 See [STATUS.md](STATUS.md) for verified progress, the [roadmap](ROADMAP.md)
 for delivery commitments, and the [idea catalog](docs/IDEAS.md) for proposed

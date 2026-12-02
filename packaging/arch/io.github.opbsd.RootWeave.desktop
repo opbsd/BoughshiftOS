@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Boughshift
+Name=RootWeave
 GenericName=Project Integration
 Comment=Review and test selected changes from project branches
-Exec=boughshift
+Exec=rootweave
 Icon=folder-documents
 Terminal=false
 Categories=Development;

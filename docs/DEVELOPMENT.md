@@ -27,7 +27,7 @@ changes linked to a phase task and verify them against an exact revision.
 ```sh
 python -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/python -m boughshift --version
+.venv/bin/python -m rootweave --version
 .venv/bin/python -m unittest discover -s tests -v
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m tools.check_desktop
 ```
@@ -38,7 +38,7 @@ commit messages in English.
 
 ## Repository layout
 
-- `boughshift/` owns application UI, engine, file operations and sample.
+- `rootweave/` owns application UI, engine, file operations and sample.
 - `tests/` and `tools/check_desktop.py` contain app checks.
 - `system/native/` owns independent source, initramfs and system config.
   `tools/build_native.sh` and `tools/run_native_vm.py` build and verify it.

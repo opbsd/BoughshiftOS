@@ -1,18 +1,18 @@
-# Boughshift OS live image
+# RootWeave live image
 
 The x86-64 profile boots with systemd-boot and starts Plasma Wayland as the
-regular `boughshift` live user. Boughshift opens on login and is available in the
+regular `rootweave` live user. RootWeave opens on login and is available in the
 application menu. Dolphin, Firefox, Konsole, NetworkManager, and PipeWire are
 included. The live session uses a temporary overlay for its data.
 
 ## Build in an Arch VM
 
 Install Archiso in a disposable Arch build VM and copy in this checkout and a
-[built Boughshift package](../../packaging/arch/README.md).
+[built RootWeave package](../../packaging/arch/README.md).
 
 ```sh
 sudo pacman -Syu --needed archiso
-sudo ./tools/build_live.sh dist/arch/boughshift-0.1.0-1-any.pkg.tar.zst dist/live
+sudo ./tools/build_live.sh dist/arch/rootweave-0.1.0-1-any.pkg.tar.zst dist/live
 ```
 
 The build script creates a temporary pacman repository for the local package.
@@ -27,7 +27,7 @@ versions chosen by the build.
 On an Arch host with QEMU, KVM, and EDK II firmware:
 
 ```sh
-./tools/run_live_vm.sh dist/live/boughshift-YYYY.MM.DD-x86_64.iso
+./tools/run_live_vm.sh dist/live/rootweave-YYYY.MM.DD-x86_64.iso
 ```
 
 The VM uses UEFI firmware and starts without a network adapter or a hard disk.

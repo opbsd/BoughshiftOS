@@ -1,6 +1,6 @@
-# Boughshift OS
+# RootWeave
 
-BoughshiftOS is an independent, general-purpose Linux distribution in development.
+RootWeave is an independent, general-purpose Linux distribution in development.
 Its goals are user control, customization, transparent system changes, and
 reversible experimentation. See the [project vision](VISION.md),
 [current status](STATUS.md), and [roadmap](ROADMAP.md). Contributors can start
@@ -8,7 +8,7 @@ with the [repository handoff instructions](AGENTS.md).
 
 The independent x86-64 preview boots to a serial console and runs the Field Notes
 workflow as a regular user. It uses upstream Linux, musl, BusyBox, and CPython
-with Boughshift build and boot configuration.
+with RootWeave build and boot configuration.
 [Native preview build and UEFI VM instructions](system/native/README.md)
 
 The v0.1.0 workspace app runs on an existing Linux desktop. Create a branch
@@ -21,7 +21,7 @@ applying the reviewed files.
 Requires Python 3.11+ and PySide6. From the repository:
 
 ```sh
-python -m boughshift
+python -m rootweave
 ```
 
 If PySide6 is missing, install the project in a virtual environment:
@@ -29,11 +29,14 @@ If PySide6 is missing, install the project in a virtual environment:
 ```sh
 python -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/boughshift
+.venv/bin/rootweave
 ```
 
-User data lives under `$XDG_DATA_HOME/boughshift`, defaulting to
-`~/.local/share/boughshift`. Use `--state-dir /path/to/data` for separate storage.
+User data lives under `$XDG_DATA_HOME/rootweave`, defaulting to
+`~/.local/share/rootweave`. Use `--state-dir /path/to/data` for separate storage.
+To reopen an existing workspace catalog from an earlier build, pass its
+original directory with `--state-dir`. Complete any pending recovery with
+the version that started the operation before opening the catalog in RootWeave.
 
 ## Try the workflow
 
@@ -89,6 +92,6 @@ Run the desktop check in a Wayland session. It creates temporary projects and
 sends keyboard and mouse input to the window. Use `QT_QPA_PLATFORM=offscreen`
 to run the same checks without displaying a window.
 
-The [v2026.11.30 prerelease](https://github.com/opbsd/BoughshiftOS/releases/tag/v2026.11.30)
+The [v2026.11.30 prerelease](https://github.com/opbsd/RootWeave/releases/tag/v2026.11.30)
 contains the historical Arch-based Plasma prototype. See the
 [live image checkpoint](docs/checkpoints/2026-11-30-live-image.md) for its evidence.

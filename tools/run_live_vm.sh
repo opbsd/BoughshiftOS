@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if (( $# != 1 )) || [[ $1 == --help ]]; then
-    printf 'Usage: %s boughshift-live.iso\n' "$0"
+    printf 'Usage: %s rootweave-live.iso\n' "$0"
     if [[ ${1:-} == --help ]]; then
         exit 0
     fi
@@ -16,7 +16,7 @@ trap 'rm -rf -- "$state"' EXIT
 cp -- "$firmware/OVMF_VARS.4m.fd" "$state/OVMF_VARS.fd"
 
 qemu-system-x86_64 \
-    -name 'Boughshift OS Live' -machine q35,accel=kvm -cpu host -smp 4 -m 4096 \
+    -name 'RootWeave Live' -machine q35,accel=kvm -cpu host -smp 4 -m 4096 \
     -drive "if=pflash,format=raw,readonly=on,file=$firmware/OVMF_CODE.4m.fd" \
     -drive "if=pflash,format=raw,file=$state/OVMF_VARS.fd" \
     -cdrom "$image" -boot order=d -device virtio-vga \

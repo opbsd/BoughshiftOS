@@ -9,7 +9,7 @@ an independent, general-purpose Linux distribution.
 
 ## Decision
 
-Boughshift owns its build graph, system configuration, package repositories,
+RootWeave owns its build graph, system configuration, package repositories,
 updates and releases. Reuse appropriate upstream open-source components. A
 Linux distribution may provide build-host tools.
 

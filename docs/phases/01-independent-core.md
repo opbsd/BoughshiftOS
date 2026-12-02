@@ -23,13 +23,13 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   time zone dependency, [BSH-024](../KNOWN_ISSUES.md#bsh-024), which was also
   fixed and retested.
   See the [normalization checkpoint](../checkpoints/2026-12-01-native-normalization.md).
-  Integrated through [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5).
+  Integrated through [PR #5](https://github.com/opbsd/RootWeave/pull/5).
 - **P01-T03 — VERIFIED.** Cold and warm builds matched on Arch. A changed
   patch, configure input and tracked host tool each invalidated the tree.
   The retry after a killed warm build rebuilt from the checksum-verified
   download cache and matched the completed changed-input build.
   See the [build tree checkpoint](../checkpoints/2026-12-01-native-build-tree.md).
-  Integrated through [PR #6](https://github.com/opbsd/BoughshiftOS/pull/6).
+  Integrated through [PR #6](https://github.com/opbsd/RootWeave/pull/6).
 - **P01-T04 — VERIFIED.** The artifact identifies the project and source
   inputs, tracked host tools and image-stage hashes. CI records runner
   packages and pins the workflow Actions. The builder rejected invalid
@@ -40,6 +40,8 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 
 ## Milestone P01-M02 · Core decisions and console
 
+- The [RootWeave rename](../checkpoints/2026-12-02-rootweave-rename.md)
+  covers the console preview and its build outputs.
 - **P01-T05 — VERIFIED.** Two clean builds in the pinned Bookworm environment
   reproduced the static musl sysroot, a C probe and BusyBox using the
   Bootlin x86-64 musl seed. The isolated linkage checks and the offline

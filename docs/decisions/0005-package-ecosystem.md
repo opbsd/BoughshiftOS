@@ -10,7 +10,7 @@ The preview has neither a native package manager nor a repository.
 ## Decision
 
 Compare mature engines in a disposable fixture before choosing how to implement
-the proposed bshpkg frontend and Boughshift-owned package infrastructure.
+the proposed rootweave-pkg frontend and RootWeave-owned package infrastructure.
 
 ## Alternatives
 

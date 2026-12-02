@@ -3,7 +3,7 @@ linux
 linux-firmware
 mkinitcpio
 mkinitcpio-archiso
-boughshift
+rootweave
 breeze
 dolphin
 firefox

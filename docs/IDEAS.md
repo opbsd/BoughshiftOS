@@ -248,13 +248,8 @@ before making novelty or support claims.
 
 ## IDEA-015 · RootWeave name
 
-- **Intent.** Preserve RootWeave as a possible name for the independent
-  distribution. Provide a durable reference for a later naming decision.
-- **Approval and implementation.** Proposed · TODO. No assigned phase.
-  BoughshiftOS is the current name.
-- **Dependencies and limits.** Owner decision, name and availability checks, and
-  an inventory of public identifiers and user data migration implications.
-- **Decisions and verification.** Decide whether to adopt the proposed name and
-  which identifiers, if any, would migrate. Before an authorized change, verify
-  the identifier inventory and migration and compatibility plan.
-  [Vision](../VISION.md#product-direction) · [ADR-001](decisions/0001-independence.md)
+- **Decision.** The owner adopted RootWeave on 2026-12-02 for the independent
+  distribution and its workspace tools.
+- **Scope.** The name applies to the GitHub repository, documentation, Python
+  package, desktop launcher, guest account, boot media and build outputs.
+  [Vision](../VISION.md#product-direction) · [Naming checkpoint](checkpoints/2026-12-02-rootweave-rename.md)

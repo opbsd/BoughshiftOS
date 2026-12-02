@@ -4,7 +4,7 @@ umask 022
 export LC_ALL=C TZ=UTC
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1795996800}"
 export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %T UTC')"
-export KBUILD_BUILD_USER=boughshift KBUILD_BUILD_HOST=builder KBUILD_BUILD_VERSION=1
+export KBUILD_BUILD_USER=rootweave KBUILD_BUILD_HOST=builder KBUILD_BUILD_VERSION=1
 
 if (( $# > 1 )) || [[ ${1:-} == --help ]]; then
     printf 'Usage: %s [output-directory]\n' "$0"
@@ -27,18 +27,18 @@ done
 
 repository="$(realpath -- "$(dirname -- "${BASH_SOURCE[0]}")/..")"
 profile="$repository/system/native"
-build_dir="$(realpath -m -- "${BOUGHSHIFT_NATIVE_BUILD_DIR:-$repository/build/native}")"
+build_dir="$(realpath -m -- "${ROOTWEAVE_NATIVE_BUILD_DIR:-$repository/build/native}")"
 work="$build_dir/build-tree"
 tree_state="$build_dir/.build-tree-state"
 output="$(realpath -m -- "${1:-$repository/dist/native}")"
-cache="$(realpath -m -- "${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources")"
+cache="$(realpath -m -- "${XDG_CACHE_HOME:-$HOME/.cache}/rootweave/native-sources")"
 jobs="${JOBS:-$(nproc)}"
 linux_release=linux-6.18.66
 musl_release=musl-1.2.6
 busybox_release=busybox-1.38.0
 python_release=Python-3.14.10
 patches=(musl-regcomp.patch musl-qsort.patch musl-iconv.patch)
-modules=(boughshift/{__init__,demo,filesystem,workspace}.py)
+modules=(rootweave/{__init__,demo,filesystem,workspace}.py)
 for path in "$repository" "$cache" "$output"; do
     if [[ $path == "$work" || $path == "$work/"* ]]; then
         printf 'The build tree must not contain project sources, downloads or output: %s\n' "$path" >&2
@@ -157,7 +157,7 @@ key="${key%% *}"
 
 record_inputs() {
     local head tool args
-    printf 'Boughshift OS 0.1.0 native preview (x86-64)\nSource date epoch: %s\n' "$SOURCE_DATE_EPOCH"
+    printf 'RootWeave 0.1.0 native preview (x86-64)\nSource date epoch: %s\n' "$SOURCE_DATE_EPOCH"
     printf 'Build settings: LC_ALL=%s TZ=%s jobs=%s uid=%s gid=%s umask=%s\n' \
         "$LC_ALL" "$TZ" "$jobs" "$(id -u)" "$(id -g)" "$(umask)"
     printf 'Build tree fingerprint (includes paths and tracked environment): %s\n' "$key"
@@ -207,7 +207,7 @@ if [[ -f $tree_state ]]; then
 fi
 # Mark the tree incomplete before changing it, while the build lock is held.
 : > "$tree_state"
-if [[ ${BOUGHSHIFT_NATIVE_REBUILD:-0} != 1 && -d $work && $previous_key == "$key" ]]; then
+if [[ ${ROOTWEAVE_NATIVE_REBUILD:-0} != 1 && -d $work && $previous_key == "$key" ]]; then
     printf 'Reusing the native build tree\n'
 else
     printf 'Preparing a clean native build tree (new, changed or interrupted build)\n'
@@ -251,11 +251,11 @@ python="$work/sources/$python_release"
 kernel=(make -C "$linux" "O=$work/kernel" ARCH=x86)
 
 "${kernel[@]}" headers_install "INSTALL_HDR_PATH=$work/headers"
-if [[ ! -e "$musl/.boughshift-patched" ]]; then
+if [[ ! -e "$musl/.rootweave-patched" ]]; then
     for patch_file in "${patches[@]}"; do
         patch --batch -d "$musl" -p1 < "$staging/$patch_file"
     done
-    touch "$musl/.boughshift-patched"
+    touch "$musl/.rootweave-patched"
 fi
 (
     cd "$work/musl-build"
@@ -307,7 +307,7 @@ cp -a -- "$profile/rootfs/." "$rootfs/"
 # Keep guest permissions independent of the checkout's umask.
 chmod -R u=rwX,go=rX "$rootfs"
 mkdir -p "$rootfs/"{dev,proc,sys,tmp,home,root,usr/lib/python3.14/lib-dynload}
-mkdir -p "$rootfs/usr/lib/python3.14/site-packages/boughshift"
+mkdir -p "$rootfs/usr/lib/python3.14/site-packages/rootweave"
 "${busybox_make[@]}" "CONFIG_PREFIX=$rootfs" install
 install -m 0755 "$work/python/python" "$rootfs/usr/bin/python3"
 strip --strip-unneeded "$rootfs/usr/bin/python3"
@@ -325,9 +325,9 @@ done
 rsync -a --exclude='__pycache__/' --exclude='/test/' --exclude='/idlelib/' \
     --exclude='/tkinter/' --exclude='/ensurepip/' "$python/Lib/" "$rootfs/usr/lib/python3.14/"
 for module in "${modules[@]}"; do
-    install -m 0644 "$repository/$module" "$rootfs/usr/lib/python3.14/site-packages/boughshift/"
+    install -m 0644 "$repository/$module" "$rootfs/usr/lib/python3.14/site-packages/rootweave/"
 done
-PYTHONDONTWRITEBYTECODE=1 PYTHONHOME="$rootfs/usr" "$rootfs/usr/bin/python3" "$rootfs/usr/bin/boughshift-demo"
+PYTHONDONTWRITEBYTECODE=1 PYTHONHOME="$rootfs/usr" "$rootfs/usr/bin/python3" "$rootfs/usr/bin/rootweave-demo"
 
 licenses="$rootfs/usr/share/licenses"
 install -Dm0644 "$linux/COPYING" "$licenses/linux/COPYING"
@@ -336,7 +336,7 @@ install -Dm0644 "$linux/LICENSES/exceptions/Linux-syscall-note" "$licenses/linux
 install -Dm0644 "$musl/COPYRIGHT" "$licenses/musl/COPYRIGHT"
 install -Dm0644 "$busybox/LICENSE" "$licenses/busybox/LICENSE"
 install -Dm0644 "$python/LICENSE" "$licenses/python/LICENSE"
-install -Dm0644 "$staging/sources.lock" "$rootfs/usr/share/boughshift/sources.lock"
+install -Dm0644 "$staging/sources.lock" "$rootfs/usr/share/rootweave/sources.lock"
 
 "${kernel[@]}" "KCONFIG_ALLCONFIG=$profile/kernel.config" allnoconfig
 "$linux/scripts/config" --file "$work/kernel/.config" \
@@ -350,13 +350,13 @@ kernel_image="$work/kernel/arch/x86/boot/bzImage"
 efi_image="$media/efi.img"
 kernel_kib=$(( ($(stat -c '%s' "$kernel_image") + 1023) / 1024 ))
 efi_kib=$(( kernel_kib + 8192 ))
-mkfs.fat --invariant -F 16 -n BOUGHSHIFT -C "$efi_image" "$efi_kib"
+mkfs.fat --invariant -F 16 -n ROOTWEAVE -C "$efi_image" "$efi_kib"
 mmd -i "$efi_image" ::/EFI ::/EFI/BOOT
 mcopy -i "$efi_image" "$kernel_image" ::/EFI/BOOT/BOOTX64.EFI
-name=boughshift-native-0.1.0-x86_64.iso
+name=rootweave-native-0.1.0-x86_64.iso
 iso_date="$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M%S00')"
 temporary_image="$(mktemp "$output/.image.XXXXXXXX")"
-xorriso -as mkisofs -R -V BOUGHSHIFT -uid 0 -gid 0 --set_all_file_dates "$iso_date" \
+xorriso -as mkisofs -R -V ROOTWEAVE -uid 0 -gid 0 --set_all_file_dates "$iso_date" \
     -e efi.img -no-emul-boot \
     -o "$temporary_image" "$media"
 xorriso -indev "$temporary_image" -report_el_torito plain > "$output/boot-layout.txt"

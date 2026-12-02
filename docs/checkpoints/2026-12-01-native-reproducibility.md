@@ -30,7 +30,7 @@ libburn `1.5.8-1`). The Arch packages for bc `1.08.2-1` and mtools
 
 Before the test, GitHub had no open pull requests. The two retained review
 branches were ancestors of `main`, including shonnino's
-[native verification changes](https://github.com/opbsd/BoughshiftOS/pull/1).
+[native verification changes](https://github.com/opbsd/RootWeave/pull/1).
 GitHub listed no forks of the repository.
 
 ## Clean build results
@@ -129,7 +129,7 @@ implement normalization in the build and compare complete clean builds.
 
 The original A, B and C ISOs passed their first QEMU/KVM checks with QEMU
 `11.1.3` and the Arch OVMF `202608-1` firmware. Each guest reached UEFI,
-UID 1000 and `BOUGHSHIFT_NATIVE_CHECK_OK` after the Field Notes Apply and
+UID 1000 and the native verification success marker after the Field Notes Apply and
 Undo checks. The guest used no disk, no NIC and Secure Boot disabled.
 
 Additional KVM attempts on A, the first clock repack and the normalized

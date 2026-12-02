@@ -153,7 +153,7 @@ tracks the client workflow.
 ## Package Ecosystem
 
 **Status** · Planned in [Phase 02](phases/02-package-ecosystem.md).
-`bshpkg` is a proposed frontend name.
+`rootweave-pkg` is a proposed frontend name.
 
 - **Purpose and requirements.** Supply dependency resolution, versions,
   signed independent repositories, integrity checks, file ownership,
@@ -169,7 +169,7 @@ tracks the client workflow.
   integration, and commands such as `install`, `remove`, `update`, `search`,
   `build`, `inspect`, `history`, `rollback`, and `install --preview`.
 
-## Boughshift Desktop
+## RootWeave Desktop
 
 **Status** · Deferred in [Phase 13](phases/13-desktop-evolution.md).
 

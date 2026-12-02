@@ -13,15 +13,15 @@
   `ba417f0aeae65c025db4e24870539ad375ee4d2d`. The two remote branches are
   `main` and `native-verification`. The latter is 11 commits ahead, with
   zero commits unique to main.
-- [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) is the only PR
+- [PR #1](https://github.com/opbsd/RootWeave/pull/1) is the only PR
   returned by the repository listing. It is open, ready for review and
   mergeable, with no review or discussion recorded at the snapshot. Its
   synthetic merge commit is `3e24dc04c40ced7328b32a3fae8ea92652114353`,
   with tree `02b239004f332c01e77f5dfd0ebeadaef15dbbbb`, equal to the local
   candidate tree. Verify refs again before an authorized integration.
-- [v2026.11.30](https://github.com/opbsd/BoughshiftOS/releases/tag/v2026.11.30)
+- [v2026.11.30](https://github.com/opbsd/RootWeave/releases/tag/v2026.11.30)
   tags public main and is a prerelease. Its single, 1,755,371,520-byte asset
-  `boughshift-2026.11.30-x86_64.iso` is the historical Arch/Plasma image.
+  The attached ISO is the historical Arch/Plasma image.
   GitHub reports asset SHA-256
   `0c7d524f1635e68d0b80aedf7404c33934375269d8e9f9e073cbb732d0763e82`.
   This audit checked release metadata. Historical boot evidence is in the
@@ -41,7 +41,7 @@ the code each change relies on.
   locked sources/UEFI paths. CI permissions are read-only and checkout
   credentials are not persisted. Action tags, apt dependencies and PySide6
   range still limit supply-chain pinning. [BSH-022](../KNOWN_ISSUES.md#bsh-022)
-- `boughshift/filesystem.py`, `boughshift/workspace.py` and
+- `rootweave/filesystem.py`, `rootweave/workspace.py` and
   `tests/test_workspace.py` add transaction-namespaced temporary copies,
   optional per-branch applied fingerprints and Undo origin data, a default
   long-name fix and five regression tests. Existing fields remain readable
@@ -77,7 +77,7 @@ and [BSH-021](../KNOWN_ISSUES.md#bsh-021).
   file. The normal suites do not cover either case.
 - Candidate: all **16** engine tests passed, plus **4** desktop tests on
   offscreen Qt and **4** on Arch KDE/Wayland, using Python 3.14.10 and
-  PySide6 6.12.0. Launcher reported `Boughshift 0.1.0`. The desktop check
+  PySide6 6.12.0. The launcher reported version 0.1.0. The desktop check
   uses simulated mouse and keyboard events on the real Wayland backend and
   stubs external opening. Manual file-manager and browser opening, theme and
   scale acceptance were outside this pass.
@@ -110,10 +110,10 @@ and [BSH-021](../KNOWN_ISSUES.md#bsh-021).
 
 ### CI artifacts and reproducibility
 
-Both jobs passed in the [push run 46526723777](https://github.com/opbsd/BoughshiftOS/actions/runs/46526723777)
-and the [PR run 46527800139](https://github.com/opbsd/BoughshiftOS/actions/runs/46527800139).
+Both jobs passed in the [push run 46526723777](https://github.com/opbsd/RootWeave/actions/runs/46526723777)
+and the [PR run 46527800139](https://github.com/opbsd/RootWeave/actions/runs/46527800139).
 Each CI job built on Ubuntu 24.04 with GCC 13.3.0 and each native job
-uploaded a `boughshift-native` artifact. The binary ISO digests matched
+uploaded a native preview artifact. The binary ISO digests matched
 their respective published `SHA256SUMS` files after download.
 
 - Push ISO SHA-256
