@@ -36,7 +36,8 @@ Arch Linux x86-64 on kernel `7.3.6-arch1-2`, GCC `16.2.1`, binutils
 `2.47`, GNU Make `4.4.1`, xorriso `1.5.8.pl02` and six build jobs.
 The host reused the private Arch `bc` and `mtools` executables listed in
 [P01-T01](2026-12-01-native-reproducibility.md#frozen-source-and-build-controls).
-Local logs and images are in the ignored `build/p01-t03/` directory.
+Local logs and images are archived under
+`~/.local/state/rootweave/archive/pre-rename-builds/p01-t03/`.
 The shared download cache was read only for setting up isolated copies.
 
 The ISO downloaded from the

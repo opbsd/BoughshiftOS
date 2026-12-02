@@ -24,6 +24,7 @@ available for reproducing prior results.
 
 ## Verification
 
+- Source and UEFI checker revision `5689cb9caac721dff36b8688155a84519bb9199f`.
 - The module entry point printed `RootWeave 0.1.0`, and all 27 engine tests passed.
 - Four desktop workflow checks passed on offscreen Qt and four on KDE/Wayland
   with the generic Qt platform theme. The first offscreen run stalled in a
@@ -32,10 +33,19 @@ available for reproducing prior results.
   `RootWeave 0.1.0`, and its desktop ID matched the Qt application.
 - The tracked path and content audit found no earlier project name. Shell
   syntax and desktop-file validation passed for the renamed entry points.
+- The native ISO built from all seven verified sources. The ISO and EFI
+  volumes are labeled `ROOTWEAVE`, and the ISO passed its SHA-256 check
+  (`2e1f6b2d8e12d8e12ffb3034d20196701a2c9ac2e7208721f754004975552c92`).
+  QEMU 11.1.3 booted the image through UEFI and confirmed the guest account
+  and hostname, OS metadata, and the Field Notes workflow. The new name was
+  present in the prompt and kernel version. The renamed Archiso profile
+  passed static checks. A fresh Archiso image was outside this verification run.
 - The GitHub API returned the new repository name and description. The local
   repo's `origin` points to the new canonical URL.
+- The [integration pull request](https://github.com/opbsd/RootWeave/pull/9)
+  has the reviewed diff and linked GitHub Actions results.
 
 ## Next step
 
-Verify the renamed build and resume P01-T06 using the procedure in
+Resume P01-T06 using the procedure in
 [STATUS.md](../../STATUS.md#next-actionable-task).
