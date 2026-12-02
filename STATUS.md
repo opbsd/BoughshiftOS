@@ -1,22 +1,23 @@
 # RootWeave status
 
-**Engineering status as of** · 2026-12-02\
+**Engineering status as of** · 2026-12-03\
 **Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M02 · Core decisions and console\
-**Next actionable task** · P01-T06 · TODO\
+**Next actionable task** · P01-T06 · IN_PROGRESS\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
-**Latest engineering checkpoint** · [2026-12-02 · Isolated musl bootstrap toolchain](docs/checkpoints/2026-12-02-bootstrap-toolchain.md)\
+**Latest engineering checkpoint** · [2026-12-03 · Dynamic desktop ABI probes](docs/checkpoints/2026-12-03-desktop-abi-probes.md)\
 **Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
-Start P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation)
-and the [toolchain contract](docs/decisions/0003-toolchain.md). Re-run the
-isolated bootstrap check as the static reference. Lock a separate glibc
-seed and sysroot and start with a dynamic C probe. Record the ELF
-interpreter, needed libraries and symbol versions, then run it inside the
-target guest.
+Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation)
+and the [toolchain contract](docs/decisions/0003-toolchain.md). Reproduce the
+dynamic C and C++ guest checks with the
+[ABI trial procedure](docs/TESTING.md#dynamic-desktop-abi-probes).
+Use the isolated glibc sysroot to stage the next locked dependency set
+for a headless Wayland compositor and a dynamic Qt client. Check the
+client's loader, Qt platform plugin and connection to the guest compositor.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -56,6 +57,9 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- The P01-T06 [ABI probe checkpoint](docs/checkpoints/2026-12-03-desktop-abi-probes.md)
+  records the staged glibc and GCC runtime, required ELF symbol versions,
+  clean-build comparison and offline guest execution.
 - P01-T05 built the static sysroot, C probe and BusyBox twice from
   verified inputs in the pinned build environment. The payloads matched
   byte for byte, and both executables ran as UID 1000 in the offline

@@ -48,9 +48,12 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   UEFI guest check passed. [ADR-003](../decisions/0003-toolchain.md)
   records the toolchain contract and self-hosting milestones. See the
   [bootstrap checkpoint](../checkpoints/2026-12-02-bootstrap-toolchain.md).
-- **P01-T06 — TODO.** Evaluate desktop libc and deployment ABI with the
-  [ADR-002 matrix](../decisions/0002-libc.md). Prototype in separate sysroots
-  after P01-T05 defines a toolchain contract. Keep the static preview usable.
+- **P01-T06 — IN_PROGRESS.** The dynamic C and C++ gate is verified on
+  the isolated x86-64 glibc sysroot and the offline UEFI guest. See the
+  [ABI probe checkpoint](../checkpoints/2026-12-03-desktop-abi-probes.md).
+  Continue with the Qt/Wayland and application gates in the
+  [ADR-002 matrix](../decisions/0002-libc.md#validation) before selecting
+  the desktop ABI.
 - **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
   service and recovery checks. Record [ADR-004](../decisions/0004-init.md).
 - **P01-T08 — TODO.** Record boot diagnostics and failure handling. Exercise
