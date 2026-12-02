@@ -6,18 +6,17 @@
 **Current milestone** · P01-M02 · Core decisions and console\
 **Next actionable task** · P01-T06 · IN_PROGRESS\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
-**Latest engineering checkpoint** · [2026-12-03 · Dynamic desktop ABI probes](docs/checkpoints/2026-12-03-desktop-abi-probes.md)\
+**Latest engineering checkpoint** · [2026-12-03 · Headless Qt and Wayland](docs/checkpoints/2026-12-03-qt-wayland.md)\
 **Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
-Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation)
-and the [toolchain contract](docs/decisions/0003-toolchain.md). Reproduce the
-dynamic C and C++ guest checks with the
-[ABI trial procedure](docs/TESTING.md#dynamic-desktop-abi-probes).
-Use the isolated glibc sysroot to stage the next locked dependency set
-for a headless Wayland compositor and a dynamic Qt client. Check the
-client's loader, Qt platform plugin and connection to the guest compositor.
+Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation).
+Use the [headless Wayland trial](docs/TESTING.md#headless-qt-and-wayland-trial)
+as a reference. Lock a matching dynamic CPython, PySide6 and Qt set for
+the glibc sysroot. Start with `import PySide6.QtGui` in the guest, inspect
+the extension's loader dependencies and use PySide6 to map a raster
+window in the test compositor.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -57,6 +56,9 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- The P01-T06 [Qt and Wayland checkpoint](docs/checkpoints/2026-12-03-qt-wayland.md)
+  records the reproducible Qt and Weston overlay and the mapped shared-memory
+  surface in the offline UEFI guest.
 - The P01-T06 [ABI probe checkpoint](docs/checkpoints/2026-12-03-desktop-abi-probes.md)
   records the staged glibc and GCC runtime, required ELF symbol versions,
   clean-build comparison and offline guest execution.

@@ -52,6 +52,7 @@ ABI_CHECK = (
     "/lib64/ld-linux-x86-64.so.2 --list /usr/bin/desktop-abi-cxx && "
     "/usr/bin/desktop-abi-c && /usr/bin/desktop-abi-cxx"
 )
+QT_WAYLAND_CHECK = "python3 /usr/share/rootweave/qt-wayland/check.py"
 
 
 def read_until(process, transcript, marker, timeout, failure=None):
@@ -140,6 +141,8 @@ def main():
     parser.add_argument("--log", type=Path, help="Save the guest serial transcript in check mode.")
     parser.add_argument("--desktop-abi", type=Path, metavar="EVIDENCE",
                         help="Also boot and exercise the dynamic runtime from the ABI trial.")
+    parser.add_argument("--qt-wayland", action="store_true",
+                        help="Also run the headless Weston and Qt check in the ABI overlay.")
     parser.add_argument("--tcg", action="store_true", help="Use QEMU software emulation.")
     parser.add_argument("--ovmf-directory", type=Path,
                         help="Folder with the 4 MiB OVMF code and variable images.")
@@ -151,6 +154,8 @@ def main():
     code, stored_variables = firmware
     if (args.log or args.desktop_abi) and not args.check:
         parser.error("--log and --desktop-abi require --check.")
+    if args.qt_wayland and not args.desktop_abi:
+        parser.error("--qt-wayland requires --desktop-abi.")
 
     kvm = not args.tcg and os.access("/dev/kvm", os.R_OK | os.W_OK)
     accelerator, cpu = ("kvm", "host") if kvm else ("tcg", "max")
@@ -171,10 +176,14 @@ def main():
                 # Direct EFI-stub boot accepts a separate initramfs. Regular checks boot the ISO.
                 command += desktop_abi_boot(image, args.desktop_abi, work)
                 guest_checks += " && " + ABI_CHECK
+            if args.qt_wayland:
+                guest_checks += " && " + QT_WAYLAND_CHECK
             run_check(command + ["-monitor", "none", "-serial", "stdio"],
                       args.log, 60 if kvm else 240, guest_checks)
             if args.desktop_abi:
                 print("Dynamic C and C++ ABI probes passed in the guest.")
+            if args.qt_wayland:
+                print("Qt loaded its Wayland plugin and Weston mapped the guest surface.")
             return 0
         return subprocess.call(command + ["-serial", "mon:stdio"])
 

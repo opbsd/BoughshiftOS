@@ -34,6 +34,10 @@ Boot a native VM compositor, launch the app and then verify the installed
 session. Check file opening, keyboard/mouse, themes, scaling, audio, network
 and alternate session selection.
 
+The [headless Qt trial](../checkpoints/2026-12-03-qt-wayland.md) exercises
+the software raster path with a Qt probe and Weston in the native guest.
+Phase 04 covers the Workspace application, input and an installed session.
+
 ## Related tasks
 
 [Phase 04](../phases/04-desktop-foundation.md) P04-T01 through P04-T03.
