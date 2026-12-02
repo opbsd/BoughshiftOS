@@ -71,6 +71,10 @@ float, the Python job installs a dependency range, and publisher evidence
 is reviewed separately when changing the source lock. P12-T01 and P12-T02
 cover release evidence, signing and security updates.
 
+P01-T05 pins the separate bootstrap environment and SDK by digest. The
+SDK was checked against the publisher's SHA-256 sidecar. See the
+[bootstrap evidence](checkpoints/2026-12-02-bootstrap-toolchain.md#revision-and-inputs).
+
 ## Native preview
 
 ### BSH-003

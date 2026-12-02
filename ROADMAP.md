@@ -23,8 +23,8 @@ of the native desktop, and compatible hardware probes may run before Phase 11.
   Build from documented independent inputs and pass automated UEFI console checks on
   a supported build host. P01-M01 verified clean-build normalization,
   managed build tree reuse and recovery, build provenance, and upstream
-  source verification. P01-M02 starts with the bootstrap toolchain and
-  qualifies core decisions and the console.
+  source verification. P01-M02 verified the isolated musl bootstrap and
+  proceeds to the desktop ABI, init and console qualification.
 - [Phase 02 · Native Build Infrastructure and Package Ecosystem](docs/phases/02-package-ecosystem.md) — **TODO**.
   Install, update and remove signed native packages with recovery. P02-M01 specifies
   package and trust contracts. P02-M02 verifies transactions, recovery and early

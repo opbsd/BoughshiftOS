@@ -40,9 +40,12 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 
 ## Milestone P01-M02 · Core decisions and console
 
-- **P01-T05 — TODO.** Evaluate a bootstrap toolchain and self-hosting milestones.
-  Record target tuples, sysroot, compiler/linker and host dependencies.
-  Update [ADR-003](../decisions/0003-toolchain.md).
+- **P01-T05 — VERIFIED.** Two clean builds in the pinned Bookworm environment
+  reproduced the static musl sysroot, a C probe and BusyBox using the
+  Bootlin x86-64 musl seed. The isolated linkage checks and the offline
+  UEFI guest check passed. [ADR-003](../decisions/0003-toolchain.md)
+  records the toolchain contract and self-hosting milestones. See the
+  [bootstrap checkpoint](../checkpoints/2026-12-02-bootstrap-toolchain.md).
 - **P01-T06 — TODO.** Evaluate desktop libc and deployment ABI with the
   [ADR-002 matrix](../decisions/0002-libc.md). Prototype in separate sysroots
   after P01-T05 defines a toolchain contract. Keep the static preview usable.
