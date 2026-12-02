@@ -9,6 +9,8 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 
 ## Milestone P01-M01 · Trace and reproduce the preview
 
+**Status** · VERIFIED
+
 - **P01-T01 — VERIFIED.** Two clean builds of the frozen baseline used the
   same host tools. The comparison traced work-path differences to CPython
   inside the initramfs and isolated clock and UID/GID differences in ISO
@@ -21,16 +23,20 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   time zone dependency, [BSH-024](../KNOWN_ISSUES.md#bsh-024), which was also
   fixed and retested.
   See the [normalization checkpoint](../checkpoints/2026-12-01-native-normalization.md).
-  Integration into `main` awaits owner review. Depends on P01-T01.
+  Integrated through [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5).
 - **P01-T03 — VERIFIED.** Cold and warm builds matched on Arch. A changed
   patch, configure input and tracked host tool each invalidated the tree.
   The retry after a killed warm build rebuilt from the checksum-verified
   download cache and matched the completed changed-input build.
   See the [build tree checkpoint](../checkpoints/2026-12-01-native-build-tree.md).
-  Integration into `main` remains pending.
-- **P01-T04 — TODO.** Record complete build provenance and upstream source
-  verification. Verify cache failure behavior without modifying the shared cache.
-  Depends on P01-T03 when defining CI cache behavior.
+  Integrated through [PR #6](https://github.com/opbsd/BoughshiftOS/pull/6).
+- **P01-T04 — VERIFIED.** The artifact identifies the project and source
+  inputs, tracked host tools and image-stage hashes. CI records runner
+  packages and pins the workflow Actions. The builder rejected invalid
+  source locks and bad downloads, then repaired an isolated corrupt cache
+  and reproduced the Arch ISO. The
+  [provenance checkpoint](../checkpoints/2026-12-02-native-provenance.md)
+  records the upstream signatures and published-byte checks.
 
 ## Milestone P01-M02 · Core decisions and console
 

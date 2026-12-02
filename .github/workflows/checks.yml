@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Install Qt runtime libraries
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - name: Install build and VM tools
@@ -51,12 +51,24 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential bc bison flex rsync curl \
               patch xz-utils bzip2 dosfstools mtools xorriso libelf-dev \
               qemu-system-x86 ovmf
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: ~/.cache/boughshift/native-sources
+          path: |
+            ~/.cache/boughshift/native-sources/*.tar.xz
+            ~/.cache/boughshift/native-sources/*.tar.gz
+            ~/.cache/boughshift/native-sources/*.tar.bz2
+            ~/.cache/boughshift/native-sources/*.patch
           key: native-sources-${{ hashFiles('system/native/sources.lock') }}
       - name: Build from locked sources
-        run: ./tools/build_native.sh
+        shell: bash
+        run: |
+          mkdir -p dist/native
+          {
+            printf 'Runner image: %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            dpkg-query -W -f='${binary:Package}\t${Version}\n' | sort
+          } > dist/native/host-packages.txt
+          ./tools/build_native.sh 2>&1 | tee dist/native/build.log
+          (cd dist/native && sha256sum -c SHA256SUMS)
       - name: Allow KVM for the runner user
         run: if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
       - name: Boot through UEFI and run Field Notes
@@ -71,7 +83,7 @@ jobs:
               if [ -e "$file" ]; then echo "== $file"; cat "$file"; fi
           done
           qemu-system-x86_64 --version
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: boughshift-native

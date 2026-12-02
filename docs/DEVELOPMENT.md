@@ -64,5 +64,5 @@ can verify a revision with `git status --short --branch`, `git rev-parse HEAD`,
 Update STATUS and the phase after work. Update impacted issue and decision
 records, and add a dated checkpoint for significant results or unfinished work.
 Capture the exact code revision, validation commands, environment, outcomes,
-missing checks and first unblocked next step. Commit, push, merge and PR
-changes require explicit authorization.
+missing checks and first unblocked next step. Publish verified changes through
+the owner's standing workflow in [AGENTS.md](../AGENTS.md).

@@ -1,24 +1,21 @@
 # BoughshiftOS status
 
-**Engineering status as of** · 2026-12-01T22:39:00Z\
+**Engineering status as of** · 2026-12-02\
 **Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
-**Current milestone** · P01-M01 · Trace and reproduce the preview\
-**Next actionable task** · P01-T04 · TODO\
-**Last completed task** · P01-T03 · Reuse and invalidate the native build tree (awaiting integration)\
-**Latest engineering checkpoint** · [2026-12-01 · Native build tree reuse and recovery](docs/checkpoints/2026-12-01-native-build-tree.md)\
+**Current milestone** · P01-M02 · Core decisions and console\
+**Next actionable task** · P01-T05 · TODO\
+**Last completed task** · P01-T04 · Record native build provenance and verify locked inputs\
+**Latest engineering checkpoint** · [2026-12-02 · Native build provenance and source verification](docs/checkpoints/2026-12-02-native-provenance.md)\
 **Latest documentation checkpoint** · [2026-12-01 · Project knowledge and future scope](docs/checkpoints/2026-12-01-project-knowledge.md)
 
 ## Next actionable task
 
-P01-T02 is in [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) and
-awaits owner review for `main`. P01-T03 was verified on
-`codex/p01-t03-native-build-cache` based on PR head `3d2c5d9`.
-
-Start P01-T04 by comparing the current `build-info.txt` and CI artifacts
-with the locked sources and recorded host inputs from P01-T03. Recheck
-Git and overlapping work first, then test source verification failures in
-a disposable cache.
+Start P01-T05 with [ADR-003](docs/decisions/0003-toolchain.md) and the
+native build manifest. Inventory the current bootstrap inputs with
+`gcc -dumpmachine`, `gcc -print-sysroot`, `gcc -print-search-dirs`
+and `ld -V`. Record the host dependencies before choosing and testing an
+isolated bootstrap toolchain.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -29,6 +26,10 @@ the persisted catalog and transaction fields in `Store`.
 - [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) and
   [PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) are merged into
   `main`. P00-T06 and the internal freeze in P00-T08 are verified.
+- P01-T02 and P01-T03 are integrated through
+  [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) and
+  [PR #6](https://github.com/opbsd/BoughshiftOS/pull/6). The build provenance
+  work starts from their combined tree at `24ead1f`.
 - MIT is selected for the original project code and documentation.
   Adoption awaits authority for the existing contributor work in P00-T07.
   P12-T01 tracks upstream attribution and source distribution obligations.
@@ -49,6 +50,11 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- P01-T04 independently verified the native manifest and exercised rejection
+  and repair with a disposable source cache. The clean and warm builds
+  reproduced the preceding Arch ISO, and the clean ISO passed UEFI, UID 1000
+  and Field Notes. The [provenance checkpoint](docs/checkpoints/2026-12-02-native-provenance.md)
+  records signature and published-byte checks for all seven inputs.
 - P01-T03 cold and warm runs matched at every image stage on Arch. A
   changed musl patch rebuilt the tree and booted. Killing a subsequent
   warm run caused the retry to rebuild from the download cache and
