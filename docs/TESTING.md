@@ -89,6 +89,42 @@ using Python's `hashlib`, and run `rootweave-demo`. The external
 initramfs replaces BusyBox in that guest while the regular ISO test checks
 the packaged artifact. See the [toolchain checkpoint](checkpoints/2026-12-02-bootstrap-toolchain.md).
 
+### Dynamic desktop ABI probes
+
+On x86-64 Linux, use Docker and curl for the isolated build. The guest check
+also uses QEMU, OVMF, xorriso, mtools and GNU cpio. Build the preview or fetch
+the native CI artifact for the intended revision, then verify its checksum.
+
+```sh
+scratch=$(mktemp -d)
+./tools/check_desktop_abi.sh fetch "$scratch/inputs"
+for run in a b; do
+    ./tools/check_desktop_abi.sh check "$scratch/inputs" "$scratch/$run"
+    (cd "$scratch/$run" && sha256sum -c SHA256SUMS)
+done
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+(cd dist/native && sha256sum -c SHA256SUMS)
+python3 tools/run_native_vm.py --tcg --check --desktop-abi "$scratch/a" \
+    --log "$scratch/desktop-abi-serial.log" dist/native/rootweave-native-0.1.0-x86_64.iso
+```
+
+In the offline build, the recipe verifies and stages the locked glibc SDK
+sysroot, records target header and link inputs, and inspects the ELF
+interpreter, needed libraries and symbol versions of both probes. Compare
+the runtime tar hashes across clean builds. The evidence includes the
+loader's actual resolutions and the glibc runtime version. The C probe
+creates and joins a POSIX thread. The C++ probe catches an exception from
+the standard library.
+
+The VM runner reads the preview's EFI kernel from the ISO and adds the
+trial files through a disposable initramfs. Inspect the serial transcript
+for UID 1000, the staged file hashes, the library paths, both probe outputs
+and Field Notes. Use the separate normal ISO check to verify optical boot.
+For a negative build test, change the SDK archive in a disposable copy of
+the inputs and require checksum rejection with an empty output. For a
+negative guest test, stage a disposable overlay without a needed library
+and confirm the guest checks fail.
+
 ## Recovery
 
 ```sh

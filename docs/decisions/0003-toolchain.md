@@ -57,9 +57,11 @@ multilib combination separately.
    component using a pinned external seed. Compare artifacts from two
    clean runs, inspect linker inputs, and exercise the binaries in the
    target guest.
-2. **TODO · P01-T06.** Measure the desktop ABI candidates in their own
+2. **IN_PROGRESS · P01-T06.** Measure the desktop ABI candidates in their own
    target sysroots, including dynamic linking, and select the supported ABI
-   with the [desktop validation matrix](0002-libc.md#validation).
+   with the [desktop validation matrix](0002-libc.md#validation). The first
+   [dynamic glibc trial](../checkpoints/2026-12-03-desktop-abi-probes.md) uses
+   the runtime and headers staged from a separate locked SDK.
 3. **TODO · P02-T06.** Use locked toolchain sources to rebuild part of the
    toolchain and a package with the native stack in a disposable guest.
    Record the remaining seed and host dependencies and the results.
