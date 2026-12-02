@@ -1,6 +1,6 @@
 export PATH=/usr/bin:/bin
 export LANG=C.UTF-8
 export PYTHONDONTWRITEBYTECODE=1
-PS1='boughshift$ '
+PS1='rootweave$ '
 
-printf 'Run boughshift-demo to check the Field Notes integration trial.\n'
+printf 'Run rootweave-demo to check the Field Notes integration trial.\n'

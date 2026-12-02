@@ -22,7 +22,7 @@ exposed these problems, now fixed:
 - CPython's module table was regenerated during the build while `make` still
   used the earlier Makefile. The build now regenerates both first.
 - BusyBox `login -f` refuses accounts whose password field starts with `!`.
-  The `boughshift` account uses `x`, which matches no password hash.
+  The regular preview account uses `x`, which matches no password hash.
 - The group lookup in musl opens a Unix socket. The kernel lacked `CONFIG_NET`,
   so login could not set groups. The kernel now has `NET` and `UNIX`, and still
   no network driver.
@@ -36,7 +36,7 @@ exposed these problems, now fixed:
   applied file was always a conflict. The catalog now records the applied
   version per branch, and Undo restores the previous one. Catalogs and journals
   without these entries still work.
-- A process killed during Apply left a partial `.boughshift-*` copy in Main.
+- A process killed during Apply left a partial staging copy in Main.
   Recovery now removes the copies that belong to its own transaction.
 - A folder with a name above 100 characters can be registered.
 
@@ -44,16 +44,16 @@ exposed these problems, now fixed:
 
 - `.github/workflows/checks.yml` runs on every push. Source commit
   `bccc3f6`, run
-  [46524701240](https://github.com/opbsd/BoughshiftOS/actions/runs/46524701240),
+  [46524701240](https://github.com/opbsd/RootWeave/actions/runs/46524701240),
   passed both jobs.
 - 16 engine tests, including five new regression tests, and the four desktop
   checks on Qt's offscreen backend. Wayland was not rerun for this change.
-- Image `boughshift-native-0.1.0-x86_64.iso`, SHA-256
+- Native preview ISO, SHA-256
   `c73261039a7c48ad8f88fe7e50f7c111b546d84ecdd8010068efc20cd88d7126`, built
   with GCC 13.3.0 on Ubuntu 24.04. The run keeps it as an artifact for 14 days.
 - QEMU 8.2.2 booted it with Ubuntu's EDK II firmware, 512 MiB of RAM, and no
   disk or network adapter, with Secure Boot disabled. The guest ran Linux
-  6.18.66-boughshift. As UID 1000 it passed Prepare, Apply, and Undo for Field
+  6.18.66. As UID 1000 it passed Prepare, Apply, and Undo for Field
   Notes. The run does not record whether QEMU used KVM or TCG.
 
 ## Remaining work

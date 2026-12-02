@@ -50,17 +50,12 @@ were installed.
 
 ## Commands
 
-The candidate tree was extracted once with `git archive`. Each build ran
-with new work and output directories and an explicit environment.
-
-```sh
-env -i HOME="$HOME" PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    LC_ALL=C TZ=UTC JOBS=8 SOURCE_DATE_EPOCH=1795996800 \
-    BOUGHSHIFT_NATIVE_BUILD_DIR="$run/work" source/tools/build_native.sh "$run/out"
-(cd "$run/out" && sha256sum -c SHA256SUMS)
-python3 tools/run_native_vm.py --check --log "$run/serial.log" \
-    "$run/out/boughshift-native-0.1.0-x86_64.iso"
-```
+The candidate tree was extracted once with `git archive`. Each build used a
+separate work directory through the builder's documented environment option
+and a separate output directory. The clean environment set `LC_ALL=C`,
+`TZ=UTC`, `JOBS=8` and `SOURCE_DATE_EPOCH=1795996800`. After each build,
+`sha256sum -c SHA256SUMS` ran from the output directory and the candidate's
+VM runner booted the resulting ISO with `--check` and a serial log.
 
 ## Clean pair
 
@@ -150,9 +145,9 @@ beginning `248a9dca`, `e8247e37` and `aa2417cd`. The engine tests passed again.
 ## CI
 
 The change was committed as `aab13e8866d85541bdd08ca35bf89455a1e9b9d3` and
-opened as [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5). The
-[push](https://github.com/opbsd/BoughshiftOS/actions/runs/46744438405) and
-[pull request](https://github.com/opbsd/BoughshiftOS/actions/runs/46744452969)
+opened as [PR #5](https://github.com/opbsd/RootWeave/pull/5). The
+[push](https://github.com/opbsd/RootWeave/actions/runs/46744438405) and
+[pull request](https://github.com/opbsd/RootWeave/actions/runs/46744452969)
 runs passed the engine, desktop, native image and UEFI checks on the
 Ubuntu 24.04 runner. Both downloaded ISOs passed their checksums and equal
 the WSL ISO byte for byte. The runner reports GCC `13.3.0-6ubuntu2~24.04.1`,
@@ -162,7 +157,7 @@ the same compiler package, with the runner's own build path and job count.
 
 A and B passed `tools/run_native_vm.py --check` on the first attempt, as did
 the normalized fixed-payload repack. Each reached UEFI, UID 1000 and
-`BOUGHSHIFT_NATIVE_CHECK_OK` after Field Notes Apply and Undo.
+the native verification success marker after Field Notes Apply and Undo.
 `/dev/kvm` was usable by the user, so the runner selected KVM. Firmware was
 `/usr/share/OVMF/OVMF_CODE_4M.fd`, SHA-256
 `ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083`.

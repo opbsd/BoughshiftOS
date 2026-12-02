@@ -13,15 +13,15 @@ from PySide6.QtWidgets import (
     QApplication, QDialog, QDialogButtonBox, QInputDialog, QListWidget, QMessageBox, QStyle, QStyleOptionViewItem,
 )
 
-from boughshift.desktop import Desktop
-from boughshift.workspace import Store
+from rootweave.desktop import Desktop
+from rootweave.workspace import Store
 
 
 class DesktopWorkflow(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication([])
-        cls.app.setApplicationName("Boughshift")
+        cls.app.setApplicationName("RootWeave")
 
     def setUp(self):
         directory = TemporaryDirectory()

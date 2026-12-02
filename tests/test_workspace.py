@@ -8,9 +8,9 @@ from pathlib import Path
 from threading import Event
 from unittest.mock import patch
 
-from boughshift.demo import create_demo
-from boughshift.filesystem import WorkspaceError, read_json, walk_tree, write_json
-from boughshift.workspace import StaleTrialError, Store
+from rootweave.demo import create_demo
+from rootweave.filesystem import WorkspaceError, read_json, walk_tree, write_json
+from rootweave.workspace import StaleTrialError, Store
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -517,12 +517,12 @@ class WorkspaceTests(unittest.TestCase):
             finally:
                 os._exit(1)
         self.assertEqual(os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]), 9)
-        self.assertTrue(list(self.main.glob(".boughshift-*")))
-        self.write(self.main, ".boughshift-notes", "unrelated\n")
+        self.assertTrue(list(self.main.glob(".rootweave-*")))
+        self.write(self.main, ".rootweave-notes", "unrelated\n")
 
         restarted = Store(self.store.root)
         restarted.recover(self.project)
-        self.assertEqual([path.name for path in self.main.glob(".boughshift-*")], [".boughshift-notes"])
+        self.assertEqual([path.name for path in self.main.glob(".rootweave-*")], [".rootweave-notes"])
         self.assertFalse((self.main / "assets").exists())
         self.assertEqual((self.main / "theme.txt").read_text(), "light\n")
 

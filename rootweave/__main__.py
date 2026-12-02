@@ -1,4 +1,4 @@
-"""Start the native Boughshift desktop prototype."""
+"""Start the native RootWeave desktop prototype."""
 
 import argparse
 import sys
@@ -13,11 +13,11 @@ from .workspace import Store
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", help="Use a specific workspace storage directory.")
-    parser.add_argument("--version", action="version", version=f"Boughshift {__version__}")
+    parser.add_argument("--version", action="version", version=f"RootWeave {__version__}")
     args = parser.parse_args()
     app = QApplication([sys.argv[0]])
-    app.setApplicationName("Boughshift")
-    app.setDesktopFileName("io.github.opbsd.BoughshiftOS")
+    app.setApplicationName("RootWeave")
+    app.setDesktopFileName("io.github.opbsd.RootWeave")
     app.setApplicationVersion(__version__)
     store = Store(args.state_dir) if args.state_dir else Store.default()
     window = Desktop(store)

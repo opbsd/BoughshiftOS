@@ -1,6 +1,6 @@
-# BoughshiftOS master roadmap
+# RootWeave master roadmap
 
-BoughshiftOS is an independent, general-purpose Linux distribution for user control,
+RootWeave is an independent, general-purpose Linux distribution for user control,
 customization, and reversible experimentation. See the [official vision](VISION.md)
 and [architecture](docs/ARCHITECTURE.md).
 
@@ -57,7 +57,7 @@ of the native desktop, and compatible hardware probes may run before Phase 11.
   Validate opt-in observation and independently test any enforcement policies.
   P09-M01 separates observation from policy, with Phase 03 user boundaries and Phase
   07 events where relevant.
-- [Phase 10 · Boughshift Composer](docs/phases/10-composer.md) — **TODO**.
+- [Phase 10 · RootWeave Composer](docs/phases/10-composer.md) — **TODO**.
   Build, audit and install a custom image from a validated manifest. P10-M01
   verifies declarative images through the Phase 02 build, Phase 03 installer and
   Phase 06 profile contracts.
@@ -97,7 +97,7 @@ The owner found the current prototype generic and AI-looking. The next iteration
 - Use the platform's light and dark palettes. Review at standard and fractional scale and in a narrow desktop window. Keep long paths readable and available to copy. Prefer short labels, native scroll bars, and resizable panes.
 - Use native controls and practical files for the preview. Avoid gradients, glass effects, marketing cards, decorative badges, and generic illustrations. Review real screenshots before choosing any custom styling.
 
-Study Dolphin for compact navigation, path visibility, and contextual controls. Study Meld for hierarchy between a change list and a diff. Use the KDE guidelines for control placement and keyboard conventions. Draw from these interaction patterns and design Boughshift's own trial and apply workflow. [Dolphin handbook and screenshots](https://docs.kde.org/trunk_kf6/en/dolphin/dolphin/using-dolphin.html) · [Meld file comparison guide](https://help.gnome.org/meld/file-mode.html) · [KDE Human Interface Guidelines](https://develop.kde.org/hig/)
+Study Dolphin for compact navigation, path visibility, and contextual controls. Study Meld for hierarchy between a change list and a diff. Use the KDE guidelines for control placement and keyboard conventions. Draw from these interaction patterns and design RootWeave's own trial and apply workflow. [Dolphin handbook and screenshots](https://docs.kde.org/trunk_kf6/en/dolphin/dolphin/using-dolphin.html) · [Meld file comparison guide](https://help.gnome.org/meld/file-mode.html) · [KDE Human Interface Guidelines](https://develop.kde.org/hig/)
 
 ## Reference material
 

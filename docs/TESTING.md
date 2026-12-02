@@ -8,7 +8,7 @@ historical releases.
 ## Workspace engine and desktop
 
 ```sh
-python -m boughshift --version
+python -m rootweave --version
 python -m unittest discover -s tests -v
 QT_QPA_PLATFORM=offscreen python -m tools.check_desktop
 QT_QPA_PLATFORM=wayland python -m tools.check_desktop
@@ -18,7 +18,7 @@ Run the Wayland command from a live compositor session. It sends Qt keyboard
 and mouse events, exercises narrow and long paths, stale plans and recovery,
 and verifies the requested folder path with a mocked external opener.
 
-For human verification, launch `python -m boughshift --state-dir "$(mktemp -d)"`
+For human verification, launch `python -m rootweave --state-dir "$(mktemp -d)"`
 and follow the [Field Notes workflow](../README.md#try-the-workflow). Select
 only `style.css`, keep the conflict in `route.txt` and the unselected
 `palette.txt` out of Main, and open the preview in the actual file manager and
@@ -35,14 +35,14 @@ independent work tree and artifacts on a Linux filesystem:
 
 ```sh
 scratch=$(mktemp -d)
-BOUGHSHIFT_NATIVE_BUILD_DIR="$scratch/work" JOBS=4 ./tools/build_native.sh "$scratch/out"
+ROOTWEAVE_NATIVE_BUILD_DIR="$scratch/work" JOBS=4 ./tools/build_native.sh "$scratch/out"
 (cd "$scratch/out" && sha256sum -c SHA256SUMS)
 python tools/run_native_vm.py --check --log "$scratch/out/qemu-serial.log" \
-    "$scratch/out/boughshift-native-0.1.0-x86_64.iso"
+    "$scratch/out/rootweave-native-0.1.0-x86_64.iso"
 ```
 
 Preserve `build-info.txt`, the source lock, resolved configurations,
-boot layout and serial log. Require UEFI, UID 1000 and the `BOUGHSHIFT_NATIVE_CHECK_OK`
+boot layout and serial log. Require UEFI, UID 1000 and the `ROOTWEAVE_NATIVE_CHECK_OK`
 marker after Field Notes. The QEMU runner uses an isolated variables file
 and 512 MiB RAM. It chooses KVM when usable by its file access test and
 otherwise TCG. The check uses no disk, no NIC and Secure Boot disabled.
@@ -85,7 +85,7 @@ baseline ISO as in [Reproducibility](#reproducibility). Prepare a separate
 with QEMU's `-kernel` and `-initrd` options alongside the offline OVMF
 settings from [the VM runner](../tools/run_native_vm.py). Check EFI and
 UID 1000, run the probe, compare both guest files against `SHA256SUMS`
-using Python's `hashlib`, and run `boughshift-demo`. The external
+using Python's `hashlib`, and run `rootweave-demo`. The external
 initramfs replaces BusyBox in that guest while the regular ISO test checks
 the packaged artifact. See the [toolchain checkpoint](checkpoints/2026-12-02-bootstrap-toolchain.md).
 
@@ -142,21 +142,21 @@ build. Record the paths and build times. Verify each ISO against its own
 `SHA256SUMS`, then compare the four stages independently.
 
 ```sh
-revision=93db178dc315911929b255d025270d3a5b12d9e7
+revision=$(git rev-parse HEAD)
 scratch=$(mktemp -d)
 mkdir "$scratch/source"
 git archive "$revision" | tar -xf - -C "$scratch/source"
 for run in a b; do
     LC_ALL=C TZ=UTC JOBS=8 SOURCE_DATE_EPOCH=1795996800 \
-        BOUGHSHIFT_NATIVE_BUILD_DIR="$scratch/$run/work" \
+        ROOTWEAVE_NATIVE_BUILD_DIR="$scratch/$run/work" \
         "$scratch/source/tools/build_native.sh" "$scratch/$run/out"
     (cd "$scratch/$run/out" && sha256sum -c SHA256SUMS)
 done
 ```
 
 - Current builders keep kernel artifacts under
-  `work/build-tree/kernel/arch/x86/boot/bzImage`. For the historical revision
-  in the example, use `work/kernel/` instead of `work/build-tree/kernel/`.
+  `work/build-tree/kernel/arch/x86/boot/bzImage`. When reproducing an older
+  revision, follow the verification instructions in that revision.
 - The kernel's `usr/initramfs_inc_data` is the gzip payload linked into the
   kernel. Check that it decompresses to `usr/initramfs_data.cpio`.
   Compare both hashes and use `cpio -itv --numeric-uid-gid` to inspect entry
@@ -184,11 +184,10 @@ alternate identity. Record whether the alternate identity used a user
 namespace. A fixed-input repack of the EFI image can isolate outer ISO
 metadata from changes in the embedded payload.
 
-For the known CI case, download both
-[built artifacts](checkpoints/2026-12-01-baseline-reconciliation.md#ci-artifacts-and-reproducibility)
-with `gh run download RUN_ID -R opbsd/BoughshiftOS -n boughshift-native -D DIRECTORY`.
-Verify each artifact against its own `SHA256SUMS` before applying the same
-ISO and EFI checks to those artifacts.
+Download a current native CI artifact with
+`gh run download RUN_ID -R opbsd/RootWeave -n rootweave-native -D DIRECTORY`.
+For archived runs, use the artifact listed on the run page. Verify each
+download against its own `SHA256SUMS` and repeat the ISO and EFI checks.
 
 ### Build tree reuse and recovery
 

@@ -11,8 +11,8 @@ revisions are in the [internal baseline](checkpoints/2026-12-01-internal-baselin
 ### BSH-001
 
 **Medium · Reconciliation · Closed · Git/CI**\
-[PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) and
-[PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) merged in order. P00-T06
+[PR #1](https://github.com/opbsd/RootWeave/pull/1) and
+[PR #2](https://github.com/opbsd/RootWeave/pull/2) merged in order. P00-T06
 recorded the exact revisions, resulting tree and passing checks.
 
 ### BSH-002
@@ -44,7 +44,7 @@ sets the folder icon to `folder-build`.
 The public prerelease body describes an x86-64 live ISO without identifying
 its Arch base. The current README distinguishes the Arch image from the
 independent preview. Verify against the
-[release](https://github.com/opbsd/BoughshiftOS/releases/tag/v2026.11.30) and
+[release](https://github.com/opbsd/RootWeave/releases/tag/v2026.11.30) and
 [historical build record](checkpoints/2026-11-30-live-image.md).
 P00-T06 integrated the README clarification. Future release labeling is P12-T03.
 
@@ -55,7 +55,7 @@ The integrated changes address checkout LF policy, multiarch GCC and static CPyt
 BusyBox login and Unix sockets, Kconfig validation, portable OVMF lookup,
 re-Apply/Undo baseline, killed-write cleanup, long names and CI. See the
 [native verification checkpoint](checkpoints/2026-11-30-native-verification.md)
-and [candidate comparison](https://github.com/opbsd/BoughshiftOS/compare/ba417f0...ba9d854).
+and [candidate comparison](https://github.com/opbsd/RootWeave/compare/ba417f0...ba9d854).
 Local engine, build and VM checks passed. Windows execution remains unverified.
 P00-T06 recorded integration.
 
@@ -134,7 +134,7 @@ firmware and hardware in P11-T01/P11-T02 and gate release claims in P12-T03.
 ### BSH-008
 
 **Medium · Functional limit · Open · Packages**\
-The native image is assembled by a build script and has no Boughshift package
+The native image is assembled by a build script and has no RootWeave package
 manager, repository or package update mechanism. Inspect [the build](../tools/build_native.sh).
 The Arch recipe packages the host app. Resolution is Phase 02.
 

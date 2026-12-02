@@ -1,23 +1,23 @@
-pkgname=boughshift
+pkgname=rootweave
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Branch project folders and test selected changes in an integration trial'
 arch=('any')
-url='https://github.com/opbsd/BoughshiftOS'
+url='https://github.com/opbsd/RootWeave'
 depends=('python' 'pyside6' 'qt6-wayland' 'xdg-utils')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 checkdepends=('desktop-file-utils')
-source=('boughshift-source.tar.gz')
-sha256sums=("${BOUGHSHIFT_SOURCE_SHA256:?Run packaging/arch/build.sh to prepare the source archive}")
+source=('rootweave-source.tar.gz')
+sha256sums=("${ROOTWEAVE_SOURCE_SHA256:?Run packaging/arch/build.sh to prepare the source archive}")
 
 prepare() {
-    cd boughshift-source
+    cd rootweave-source
     python - "$pkgver" <<'PY'
 import sys
 import tomllib
 from pathlib import Path
 
-from boughshift import __version__
+from rootweave import __version__
 
 project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
 if project["version"] != __version__ or __version__ != sys.argv[1]:
@@ -26,19 +26,19 @@ PY
 }
 
 build() {
-    cd boughshift-source
+    cd rootweave-source
     python -m build --wheel --no-isolation
 }
 
 check() {
-    cd boughshift-source
+    cd rootweave-source
     python -m unittest discover -s tests -v
-    desktop-file-validate packaging/arch/io.github.opbsd.BoughshiftOS.desktop
+    desktop-file-validate packaging/arch/io.github.opbsd.RootWeave.desktop
 }
 
 package() {
-    cd boughshift-source
+    cd rootweave-source
     python -m installer --destdir="$pkgdir" dist/*.whl
-    install -Dm644 packaging/arch/io.github.opbsd.BoughshiftOS.desktop \
-        "$pkgdir/usr/share/applications/io.github.opbsd.BoughshiftOS.desktop"
+    install -Dm644 packaging/arch/io.github.opbsd.RootWeave.desktop \
+        "$pkgdir/usr/share/applications/io.github.opbsd.RootWeave.desktop"
 }

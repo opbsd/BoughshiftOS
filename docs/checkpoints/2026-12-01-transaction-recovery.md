@@ -10,11 +10,11 @@ that head. `origin/main` was `ba417f0aeae65c025db4e24870539ad375ee4d2d`.
 The owner asked for verified changes to be published to the GitHub project.
 The guard, conflict acknowledgement and roadmap were published on
 `codex/workspace-hardening` in draft
-[PR #2](https://github.com/opbsd/BoughshiftOS/pull/2), based on the head
-of [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1).
+[PR #2](https://github.com/opbsd/RootWeave/pull/2), based on the head
+of [PR #1](https://github.com/opbsd/RootWeave/pull/1).
 
 P05-T02 verification used base `dbe49597a48a220dc724925956ad0ac82c605e1a`
-and the patch to [the engine](../../boughshift/workspace.py) and
+and the patch to [the engine](../../rootweave/workspace.py) and
 [the tests](../../tests/test_workspace.py), SHA-256
 `b559e739e68a6a920412cf1cd1624e4c66b9802e4014bb78df0467f801fd5bc7`.
 The engine file SHA-256 was
@@ -81,7 +81,7 @@ The engine file SHA-256 was
   existing locked-input work directory and the changed engine. Its SHA-256
   `fb018081f281cbdac88867896b136a3b152525b5bba6e028397cd79610b4d9ea`
   verified. QEMU/OVMF booted it and passed Field Notes as UID 1000.
-- The temporary evidence root is `/tmp/boughshift-p05-t02.Mjozrx29`.
+- Evidence was captured in a disposable host directory.
   `before.log` and `after.log` are the ext4 probe transcripts.
   `native-out/` contains the verified ISO, checksum and UEFI serial log.
   Physical power loss, network filesystems and descriptor-relative path

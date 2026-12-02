@@ -90,7 +90,7 @@ tests and four desktop checks each on offscreen Qt and KDE/Wayland passed.
 ## Native guest
 
 The regular ISO came from the
-[base revision CI run](https://github.com/opbsd/BoughshiftOS/actions/runs/46776059415).
+[base revision CI run](https://github.com/opbsd/RootWeave/actions/runs/46776059415).
 Its ISO checksum was `4729cd7729eb70bf6c40f80c372a02f978d074e326c84361e2b90892244d5405`.
 The extracted EFI kernel matched the base manifest
 (`6ea773ff3b592234817db7e3d03b497c2a0026ceba68d7e45656acf5fda5abb4`).

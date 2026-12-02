@@ -8,9 +8,9 @@ mount -t proc -o nosuid,nodev,noexec proc /proc
 mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
 mount -t tmpfs -o nosuid,nodev,mode=1777 tmpfs /tmp
 mount -t tmpfs -o nosuid,nodev,mode=0755 tmpfs /home
-hostname boughshift
-mkdir -m 0700 /home/boughshift
-chown 1000:1000 /home/boughshift
+hostname rootweave
+mkdir -m 0700 /home/rootweave
+chown 1000:1000 /home/rootweave
 
-printf '\nBoughshift OS native preview\n'
+printf '\nRootWeave native preview\n'
 exec /sbin/init

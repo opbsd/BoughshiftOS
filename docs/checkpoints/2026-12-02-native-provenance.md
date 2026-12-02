@@ -5,14 +5,14 @@
 ## Revision and scope
 
 P01-T04 started at `c6472fe4aa1783c1aebc101f4d812d63646a2b1c`. During the
-work, [PR #5](https://github.com/opbsd/BoughshiftOS/pull/5) and
-[PR #6](https://github.com/opbsd/BoughshiftOS/pull/6) were merged. The branch
+work, [PR #5](https://github.com/opbsd/RootWeave/pull/5) and
+[PR #6](https://github.com/opbsd/RootWeave/pull/6) were merged. The branch
 advanced to `24ead1f205860e7b6dfa18d12afce1b8424ca851`, whose tree equals the
 starting tree. The candidate builder is Git blob
 `379b32e0456140b556990e247f928241bc95df4b`. The candidate workflow is
 `08362d02f3070bce691a84a650d80f9bb73e1c5d`.
 
-The [P01-T03 CI artifact](https://github.com/opbsd/BoughshiftOS/actions/runs/46762065350)
+The [P01-T03 CI artifact](https://github.com/opbsd/RootWeave/actions/runs/46762065350)
 included the lock, ISO SHA-256, resolved configurations, boot report and
 serial log. Its build information had the four component versions, epoch
 and GCC version. The candidate expands that manifest to show the checkout

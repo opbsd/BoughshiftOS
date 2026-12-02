@@ -16,13 +16,13 @@ flowchart LR
     Guest --> Demo
 ```
 
-- **Host desktop.** [The launcher](../boughshift/__main__.py) selects the state
-  location. [Qt Widgets](../boughshift/desktop.py) renders review and
+- **Host desktop.** [The launcher](../rootweave/__main__.py) selects the state
+  location. [Qt Widgets](../rootweave/desktop.py) renders review and
   confirmation and dispatches operations through workers. Desktop folder
   opening uses Qt platform services. The same engine drives the console demo.
-- **Workspace engine.** [Store](../boughshift/workspace.py) coordinates
+- **Workspace engine.** [Store](../rootweave/workspace.py) coordinates
   registration, copies, review, plans, Apply, Undo, and recovery. The
-  [filesystem layer](../boughshift/filesystem.py) inventories regular files and
+  [filesystem layer](../rootweave/filesystem.py) inventories regular files and
   directories, fingerprints content with SHA-256 and ordinary access bits, and
   provides checked paths and durable writes. An advisory flock serializes
   clients sharing one store. Apply, Undo and Recovery also lock the open Main
@@ -77,7 +77,7 @@ The directions below inform design work. Current support is recorded in STATUS.
   recovery paths work. Select a desktop ABI, toolchain and service supervisor
   through the [libc](decisions/0002-libc.md), [toolchain](decisions/0003-toolchain.md)
   and [init](decisions/0004-init.md) ADRs.
-- **Build and software delivery.** Define a Boughshift-owned build graph, recipe
+- **Build and software delivery.** Define a RootWeave-owned build graph, recipe
   and package metadata, native binary repositories, signatures, verified
   updates, recovery and eventual source builds and self-hosting. Evaluate
   existing package engines. A rolling Stable and Testing model is proposed,

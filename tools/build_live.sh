@@ -3,7 +3,7 @@ set -euo pipefail
 export LC_ALL=C
 
 if (( $# < 1 || $# > 2 )) || [[ $1 == --help ]]; then
-    printf 'Usage: %s boughshift-package [output-directory]\n' "$0"
+    printf 'Usage: %s rootweave-package [output-directory]\n' "$0"
     if [[ ${1:-} == --help ]]; then
         exit 0
     fi
@@ -14,24 +14,24 @@ repository="$(realpath -- "$(dirname -- "${BASH_SOURCE[0]}")/..")"
 package="$(realpath -e -- "$1")"
 output="$(realpath -m -- "${2:-$repository/dist/live}")"
 package_metadata="$(pacman -Qp -- "$package")"
-if [[ $package_metadata != 'boughshift '* ]]; then
-    printf 'Expected a Boughshift Arch package, got %s\n' "$package_metadata" >&2
+if [[ $package_metadata != 'rootweave '* ]]; then
+    printf 'Expected a RootWeave Arch package, got %s\n' "$package_metadata" >&2
     exit 2
 fi
 
 profile="$repository/system/archiso"
-workspace="$(mktemp -d "${TMPDIR:-/var/tmp}/boughshift-live.XXXXXXXX")"
+workspace="$(mktemp -d "${TMPDIR:-/var/tmp}/rootweave-live.XXXXXXXX")"
 printf 'Build workspace: %s\n' "$workspace"
 mkdir -p -- "$workspace/local" "$workspace/output" "$output"
 chmod 0755 "$workspace"
 tar -C "$repository" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
     -cf - system/archiso tools/build_live.sh | gzip -n > "$workspace/profile.tar.gz"
 install -m 0644 -- "$package" "$workspace/local/${package##*/}"
-repo-add "$workspace/local/boughshift-local.db.tar.gz" "$workspace/local/${package##*/}"
+repo-add "$workspace/local/rootweave-local.db.tar.gz" "$workspace/local/${package##*/}"
 cat "$profile/pacman.conf" > "$workspace/pacman.conf"
 cat >> "$workspace/pacman.conf" <<CONFIG
 
-[boughshift-local]
+[rootweave-local]
 SigLevel = Optional TrustedOnly
 Server = file://$workspace/local
 CONFIG
@@ -47,7 +47,7 @@ name="${image##*/}"
 evidence="$workspace/output/${name%.iso}"
 mkdir -- "$evidence"
 
-xorriso -osirrox on -indev "$image" -extract /boughshift/pkglist.x86_64.txt "$evidence/packages.x86_64.txt"
+xorriso -osirrox on -indev "$image" -extract /rootweave/pkglist.x86_64.txt "$evidence/packages.x86_64.txt"
 xorriso -indev "$image" -report_el_torito plain > "$evidence/boot-layout.txt"
 {
     printf 'Build tool: %s\n' "$(pacman -Q archiso)"

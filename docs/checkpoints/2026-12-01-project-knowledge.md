@@ -6,7 +6,7 @@
 
 The documentation worktree is on `codex/project-knowledge` at base
 `ef7368992a574cdecba01a9437bb2f7a6cb16514`. That revision is the head of
-[PR #3](https://github.com/opbsd/BoughshiftOS/pull/3), the only open PR
+[PR #3](https://github.com/opbsd/RootWeave/pull/3), the only open PR
 at the remote check. Its base branch, `main`, pointed to
 `24c87c3ce9be6effc5f55adbd3ea252a6f32af76`. PR #3 records P01-T01
 evidence and the next core task. The documentation delta was first verified
@@ -21,7 +21,7 @@ in an isolated worktree. The original checkout stays available for PR #3.
 - [VISION.md](../../VISION.md), [ROADMAP.md](../../ROADMAP.md) and
   [ARCHITECTURE.md](../ARCHITECTURE.md) link the common-base design.
   [PROFILES.md](../PROFILES.md) owns profile requirements and feasibility gates.
-  Balanced is the primary configuration. RootWeave is a naming proposal.
+  Balanced is the primary configuration. RootWeave was proposed and [later adopted](2026-12-02-rootweave-rename.md).
 - [FEATURES.md](../FEATURES.md) retains its capability specifications.
   [IDEAS.md](../IDEAS.md) maps requested names to planned capability scope or
   records new scope for evaluation. Configuration Lab, Permission Studio,

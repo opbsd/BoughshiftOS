@@ -1,12 +1,12 @@
-# Boughshift OS native preview
+# RootWeave native preview
 
 The native x86-64 image is assembled from upstream Linux, musl, BusyBox, and
-CPython sources. Boughshift supplies the kernel configuration, initramfs,
+CPython sources. RootWeave supplies the kernel configuration, initramfs,
 initial system configuration, and workspace demo. The Linux EFI stub starts
 the kernel directly from the UEFI optical boot image.
 
-The preview opens a serial shell as `boughshift` (UID 1000). Run
-`boughshift-demo` to prepare, apply, and undo the Field Notes changes with the
+The preview opens a serial shell as `rootweave` (UID 1000). Run
+`rootweave-demo` to prepare, apply, and undo the Field Notes changes with the
 same workspace engine used by the desktop app. The shell's home directory
 and trial files live in RAM. See the [master roadmap](../../ROADMAP.md) for
 the independent core and desktop milestones.
@@ -34,7 +34,7 @@ evidence describes the build that ran. Host packages and headers still depend
 on the build host.
 
 Set `JOBS` to control compilation parallelism. Downloaded sources are
-cached under `${XDG_CACHE_HOME:-$HOME/.cache}/boughshift/native-sources`, and the
+cached under `${XDG_CACHE_HOME:-$HOME/.cache}/rootweave/native-sources`, and the
 default build directory is `build/native/`. Every build verifies all seven
 source files in private staging before using them. A cache entry with a bad
 digest is replaced only after a fresh HTTPS download passes the lock.
@@ -48,7 +48,7 @@ if a previous build stopped after starting to modify the tree, it rebuilds
 from the checksum-verified download cache. Older layouts next to
 `build-tree/` remain available for inspection.
 
-Set `BOUGHSHIFT_NATIVE_REBUILD=1` to rebuild from scratch after changing
+Set `ROOTWEAVE_NATIVE_REBUILD=1` to rebuild from scratch after changing
 host headers, libraries or other inputs outside the fingerprint. This keeps
 verified downloads. Keep project files, downloads and outputs outside the
 managed tree. Use separate output directories for builds that run in parallel.
@@ -71,9 +71,9 @@ Run the serial preview in QEMU using x86-64 OVMF firmware. The runner finds the
 needed. Use Ctrl+A, then X, to exit the interactive QEMU console.
 
 ```sh
-python tools/run_native_vm.py dist/native/boughshift-native-0.1.0-x86_64.iso
+python tools/run_native_vm.py dist/native/rootweave-native-0.1.0-x86_64.iso
 python tools/run_native_vm.py --check --log dist/native/qemu-serial.log \
-    dist/native/boughshift-native-0.1.0-x86_64.iso
+    dist/native/rootweave-native-0.1.0-x86_64.iso
 ```
 
 Both modes boot the ISO using UEFI with Secure Boot disabled, and run without

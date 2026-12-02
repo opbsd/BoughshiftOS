@@ -1,7 +1,7 @@
 # Phase 02 · Native Build Infrastructure and Package Ecosystem
 
 **Status** · TODO\
-**Scope** · Create Boughshift-owned package build and delivery infrastructure.\
+**Scope** · Create RootWeave-owned package build and delivery infrastructure.\
 **Prerequisites** · P01 toolchain and ABI evidence, source verification, and
 disposable sysroots and guests.\
 **Deliverables** · Recipes, metadata and repository format, signed test feed,

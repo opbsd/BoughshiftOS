@@ -331,7 +331,7 @@ class Desktop(QMainWindow):
 
     def _navigate(self, *_items, selected=(), current_path=None):
         title = [entry["name"] for entry in (self.project, self.branch) if entry]
-        self.setWindowTitle(" — ".join([*title, "Boughshift"]))
+        self.setWindowTitle(" — ".join([*title, "RootWeave"]))
         show_path(self.main_path, self.project.get("path", ""))
         self._set_changes([], loaded=False)
         self._scan(selected=selected, current_path=current_path)
@@ -508,7 +508,7 @@ class Desktop(QMainWindow):
                 self.stale_trials.add(self.branch["trial"]["id"])
                 self.operation_focus = self.discard_stale
             self._controls()
-            self._message("Boughshift", str(error))
+            self._message("RootWeave", str(error))
         elif callback:
             callback(result)
         else:

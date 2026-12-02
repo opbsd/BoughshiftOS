@@ -4,5 +4,6 @@ musl-1.2.6.tar.gz d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f8246051
 musl-regcomp.patch 0cf0090ab433e8f9ed08ae03a0c93aff557c1d3e347260f62a61a10281f5333b https://www.openwall.com/lists/musl/2026/10/21/1/1
 musl-qsort.patch 1ee29f64f9ca8e8ad7c349779d661ff6b52126a27575d3586981357a52c406fb https://www.openwall.com/lists/musl/2026/04/10/3/1
 musl-iconv.patch 444fa70e52ca158fb7d4bad560637790bbf8f72e80b82fff840dd66fa83091e3 https://www.openwall.com/lists/musl/2026/04/03/2/1
-busybox-1.38.0.tar.bz2 34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2 https://busybox.net/downloads/busybox-1.38.0.tar.bz2
+# Buildroot mirrors the BusyBox release archive with its original SHA-256.
+busybox-1.38.0.tar.bz2 34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2 https://sources.buildroot.net/busybox/busybox-1.38.0.tar.bz2
 Python-3.14.10.tar.xz de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032 https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz

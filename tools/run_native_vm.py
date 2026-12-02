@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot the Boughshift native preview in an offline UEFI VM."""
+"""Boot the RootWeave native preview in an offline UEFI VM."""
 
 import argparse
 import os
@@ -19,18 +19,23 @@ FIRMWARE_NAMES = (
 )
 FIRMWARE_DIRECTORIES = (Path("/usr/share/edk2/x64"), Path("/usr/share/OVMF"))
 
-CHECK_OK = b"\nBOUGHSHIFT_NATIVE_CHECK_OK\r\n"
-CHECK_FAILED = b"\nBOUGHSHIFT_NATIVE_CHECK_FAILED\r\n"
+CHECK_OK = b"\nROOTWEAVE_NATIVE_CHECK_OK\r\n"
+CHECK_FAILED = b"\nROOTWEAVE_NATIVE_CHECK_FAILED\r\n"
 CHECK_COMMAND = (
     '{ test "$(id -u)" -eq 1000 && '
+    'test "$(id -un)" = rootweave && '
     'test -d /sys/firmware/efi && '
-    'test "$HOME" = /home/boughshift && '
+    'test "$HOME" = /home/rootweave && '
+    'test "$(hostname)" = rootweave && '
+    '. /etc/os-release && '
+    'test "$ID" = rootweave && '
+    'test "$PRETTY_NAME" = "RootWeave Native Preview" && '
     'test ! -e /etc/arch-release && '
     'test ! -e /usr/bin/pacman && '
     'uname -r && '
-    'boughshift-demo; } && '
-    'printf "\\nBOUGHSHIFT_NATIVE_CHECK_OK\\n" || '
-    'printf "\\nBOUGHSHIFT_NATIVE_CHECK_FAILED\\n"\n'
+    'rootweave-demo; } && '
+    'printf "\\nROOTWEAVE_NATIVE_CHECK_OK\\n" || '
+    'printf "\\nROOTWEAVE_NATIVE_CHECK_FAILED\\n"\n'
 )
 
 
@@ -56,7 +61,7 @@ def run_check(command, path, timeout):
         command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     try:
-        read_until(process, transcript, b"boughshift$ ", timeout)
+        read_until(process, transcript, b"rootweave$ ", timeout)
         process.stdin.write(CHECK_COMMAND.encode())
         process.stdin.flush()
         read_until(process, transcript, CHECK_OK, timeout, CHECK_FAILED)
@@ -103,11 +108,11 @@ def main():
 
     kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
     accelerator, cpu = ("kvm", "host") if kvm else ("tcg", "max")
-    with TemporaryDirectory(prefix="boughshift-vm-") as directory:
+    with TemporaryDirectory(prefix="rootweave-vm-") as directory:
         variables = Path(directory) / "OVMF_VARS.fd"
         shutil.copyfile(stored_variables, variables)
         command = [
-            "qemu-system-x86_64", "-name", "Boughshift OS Native Preview",
+            "qemu-system-x86_64", "-name", "RootWeave Native Preview",
             "-machine", f"q35,accel={accelerator}", "-cpu", cpu, "-m", "512", "-smp", "2",
             "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
             "-drive", f"if=pflash,format=raw,file={variables}",

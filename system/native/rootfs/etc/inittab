@@ -1,2 +1,2 @@
-ttyS0::respawn:/bin/login -f boughshift
+ttyS0::respawn:/bin/login -f rootweave
 ::shutdown:/bin/sync

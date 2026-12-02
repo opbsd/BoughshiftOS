@@ -1,4 +1,4 @@
-# Phase 10 · Boughshift Composer
+# Phase 10 · RootWeave Composer
 
 **Status** · TODO\
 **Scope** · Generate custom installable images through the official build flow.\

@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Run the Field Notes trial on the native Boughshift console."""
+"""Run the Field Notes trial on the native RootWeave console."""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from boughshift.demo import create_demo
-from boughshift.workspace import Store
+from rootweave.demo import create_demo
+from rootweave.workspace import Store
 
 
 def snapshot(folder):
@@ -13,7 +13,7 @@ def snapshot(folder):
 
 
 def demo():
-    with TemporaryDirectory(prefix="boughshift-field-notes-") as directory:
+    with TemporaryDirectory(prefix="rootweave-field-notes-") as directory:
         store = Store(directory)
         project, branch = create_demo(store)
         main = Path(store.list_projects()[project]["path"])

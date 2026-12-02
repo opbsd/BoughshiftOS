@@ -7,13 +7,13 @@
 The owner delegated integration decisions. The two merge commits preserve
 the review history on `main`.
 
-- [PR #1](https://github.com/opbsd/BoughshiftOS/pull/1) merged as
+- [PR #1](https://github.com/opbsd/RootWeave/pull/1) merged as
   `7d1bfb2446d18fd7a7a14b327b9b1f77160f74c0`. It preserved the verified
   native tree `02b239004f332c01e77f5dfd0ebeadaef15dbbbb` from
   `ba9d854cf3658c647287941c1963084119b94902`. Both jobs in its original
-  [PR workflow](https://github.com/opbsd/BoughshiftOS/actions/runs/46527800139)
+  [PR workflow](https://github.com/opbsd/RootWeave/actions/runs/46527800139)
   passed.
-- [PR #2](https://github.com/opbsd/BoughshiftOS/pull/2) was retargeted to
+- [PR #2](https://github.com/opbsd/RootWeave/pull/2) was retargeted to
   `main` and merged as `93db178dc315911929b255d025270d3a5b12d9e7`. Its head was
   `1cfea5ebb9a6876d06f9c648ff751969b72c171b`. This brought in the review
   guard, workspace conflict and transaction changes, and project roadmap.
@@ -26,7 +26,7 @@ GitHub kept the cached test merge commit from the former PR #2 base after
 retargeting. The old base and the new `main` had the same tree. A fresh
 local `git merge-tree --write-tree` of the new base and reviewed head
 produced the exact head tree. The
-[dispatched workflow](https://github.com/opbsd/BoughshiftOS/actions/runs/46661108360)
+[dispatched workflow](https://github.com/opbsd/RootWeave/actions/runs/46661108360)
 ran both jobs on that head after the base change. The final merge was
 verified against the same tree. CI warned that `actions/cache@v4` and
 `actions/upload-artifact@v4` target Node.js 20 and ran under Node.js 24.
@@ -36,15 +36,15 @@ P01-T04 and BSH-022 track CI dependency review.
 
 - The archived candidate passed 27 engine tests and 4 desktop checks per
   backend on offscreen Qt and KDE/Wayland.
-- The [head workflow](https://github.com/opbsd/BoughshiftOS/actions/runs/46658848946)
-  built the `boughshift-native` artifact on Ubuntu 24.04 with GCC 13.3.0
+- The [head workflow](https://github.com/opbsd/RootWeave/actions/runs/46658848946)
+  built the native preview artifact on Ubuntu 24.04 with GCC 13.3.0
   and `SOURCE_DATE_EPOCH=1795996800`. Its ISO
-  `boughshift-native-0.1.0-x86_64.iso` passed the published checksum
+  the native preview ISO passed the published checksum
   `309c308e4eb5eeac637c92ced5e2ce9ff8a36159066a700d2022f56e1265ba4b`.
 - An independent local QEMU/KVM and OVMF boot of the downloaded ISO verified
   UEFI, UID 1000 and Field Notes with no disk or network attached. Apply
   selected only CSS. Undo restored it and preserved the Main headline and
-  route. The serial transcript ended with `BOUGHSHIFT_NATIVE_CHECK_OK`.
+  route. The serial transcript ended with the native verification success marker.
 - The [transaction checkpoint](2026-12-01-transaction-recovery.md) records
   both real ENOSPC scenarios on a disposable disk. The native ISO is a
   serial preview. Physical boot, Secure Boot, the native graphical desktop

@@ -54,10 +54,10 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            ~/.cache/boughshift/native-sources/*.tar.xz
-            ~/.cache/boughshift/native-sources/*.tar.gz
-            ~/.cache/boughshift/native-sources/*.tar.bz2
-            ~/.cache/boughshift/native-sources/*.patch
+            ~/.cache/rootweave/native-sources/*.tar.xz
+            ~/.cache/rootweave/native-sources/*.tar.gz
+            ~/.cache/rootweave/native-sources/*.tar.bz2
+            ~/.cache/rootweave/native-sources/*.patch
           key: native-sources-${{ hashFiles('system/native/sources.lock') }}
       - name: Build from locked sources
         shell: bash
@@ -74,7 +74,7 @@ jobs:
       - name: Boot through UEFI and run Field Notes
         run: |
           python3 tools/run_native_vm.py --check --log dist/native/qemu-serial.log \
-              dist/native/boughshift-native-0.1.0-x86_64.iso
+              dist/native/rootweave-native-0.1.0-x86_64.iso
       - name: Show build evidence
         if: always()
         run: |
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: boughshift-native
+          name: rootweave-native
           path: dist/native/
           retention-days: 14
 
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: boughshift-bootstrap-evidence
+          name: rootweave-bootstrap-evidence
           path: |
             dist/bootstrap/
             !dist/bootstrap/evidence/abi-probe

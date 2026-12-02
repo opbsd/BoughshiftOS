@@ -1,6 +1,6 @@
-# Working on BoughshiftOS
+# Working on RootWeave
 
-BoughshiftOS is an independent, general-purpose Linux distribution for user
+RootWeave is an independent, general-purpose Linux distribution for user
 control, customization, transparency, modularity, and reversible experimentation.
 [Integration Trials](docs/FEATURES.md#integration-trials) are a core workspace
 feature. A Trial must contain current Main plus the selected Branch changes.

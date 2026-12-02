@@ -17,14 +17,14 @@ trap 'rm -rf -- "$scratch"' EXIT
 mkdir -p -- "$output"
 
 git -C "$repository" show "$revision:packaging/arch/PKGBUILD" > "$scratch/PKGBUILD"
-git -C "$repository" archive --format=tar --prefix=boughshift-source/ "$revision" -- \
-    README.md pyproject.toml boughshift tests packaging/arch/io.github.opbsd.BoughshiftOS.desktop \
-    | gzip -n > "$scratch/boughshift-source.tar.gz"
+git -C "$repository" archive --format=tar --prefix=rootweave-source/ "$revision" -- \
+    README.md pyproject.toml rootweave tests packaging/arch/io.github.opbsd.RootWeave.desktop \
+    | gzip -n > "$scratch/rootweave-source.tar.gz"
 
 export SOURCE_DATE_EPOCH="$(git -C "$repository" show -s --format=%ct "$revision")"
-archive_digest="$(sha256sum -- "$scratch/boughshift-source.tar.gz")"
-export BOUGHSHIFT_SOURCE_SHA256="${archive_digest%% *}"
-printf 'Source commit %s\nSource archive SHA-256 %s\n' "$revision" "$BOUGHSHIFT_SOURCE_SHA256"
+archive_digest="$(sha256sum -- "$scratch/rootweave-source.tar.gz")"
+export ROOTWEAVE_SOURCE_SHA256="${archive_digest%% *}"
+printf 'Source commit %s\nSource archive SHA-256 %s\n' "$revision" "$ROOTWEAVE_SOURCE_SHA256"
 
 cd "$scratch"
 BUILDDIR="$scratch" SRCDEST="$scratch" PKGDEST="$output" makepkg --log

@@ -86,7 +86,7 @@ class Store:
     @classmethod
     def default(cls):
         state = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
-        return cls(Path(state) / "boughshift")
+        return cls(Path(state) / "rootweave")
 
     @contextmanager
     def _locked(self):
@@ -438,7 +438,7 @@ class Store:
 
     @staticmethod
     def _staging(transaction_id):
-        return f".boughshift-{transaction_id}-"
+        return f".rootweave-{transaction_id}-"
 
     @staticmethod
     def _remove_staged(root, changes, prefix):
