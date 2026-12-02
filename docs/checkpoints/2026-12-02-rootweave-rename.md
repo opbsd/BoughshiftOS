@@ -44,6 +44,10 @@ available for reproducing prior results.
   repo's `origin` points to the new canonical URL.
 - The [integration pull request](https://github.com/opbsd/RootWeave/pull/9)
   has the reviewed diff and linked GitHub Actions results.
+- The [first CI push with the recorded local results](https://github.com/opbsd/RootWeave/actions/runs/46910939014)
+  passed the desktop and engine tests. The native and bootstrap jobs timed out
+  connecting to the BusyBox download host. The source lock now points to the
+  Buildroot mirror. Its BusyBox release archive matches the original SHA-256.
 
 ## Next step
 
