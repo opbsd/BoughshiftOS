@@ -10,12 +10,17 @@ seed=x86-64--glibc--stable-2026.08-1.tar.xz
 lock="$repo/system/native/desktop-abi.lock"
 
 usage() {
-    printf 'Usage: %s fetch INPUTS | check INPUTS OUTPUT\n' "$0"
+    printf 'Usage: %s fetch INPUTS | check INPUTS OUTPUT [--qt-wayland]\n' "$0"
 }
 
+wayland=()
 case "${1:-}:$#" in
     --help:1) usage; exit 0 ;;
     fetch:2|check:3|build:3) ;;
+    check:4|build:4)
+        if [[ $4 != --qt-wayland ]]; then usage >&2; exit 2; fi
+        wayland=("$4")
+        ;;
     *) usage >&2; exit 2 ;;
 esac
 mode=$1
@@ -58,7 +63,7 @@ if [[ $mode == check ]]; then
         --user "$(id -u):$(id -g)" --tmpfs /tmp:exec,mode=1777 \
         --volume "$repo:/project:ro" --volume "$inputs:/inputs:ro" \
         --volume "$output:/output" \
-        "$image" /project/tools/check_desktop_abi.sh build /inputs /output
+        "$image" /project/tools/check_desktop_abi.sh build /inputs /output "${wayland[@]}"
 fi
 
 exec 9<"$output"
@@ -220,7 +225,13 @@ mkdir -p "$runtime/usr/share/rootweave/desktop-abi"
     sha256sum lib64/* usr/lib64/* usr/bin/* > usr/share/rootweave/desktop-abi/files.sha256
 )
 cp -- "$runtime/usr/share/rootweave/desktop-abi/files.sha256" evidence/
+runtime_roots=(lib64 usr)
+if (( ${#wayland[@]} )); then
+    python3 "$repo/tools/prepare_qt_wayland.py" build \
+        "$inputs" "$sysroot" "$runtime" "$work/evidence" "${cxx[0]}"
+    runtime_roots+=(etc)
+fi
 tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
-    -C "$runtime" -cf evidence/runtime.tar lib64 usr
+    -C "$runtime" -cf evidence/runtime.tar "${runtime_roots[@]}"
 (cd evidence && sha256sum runtime.tar > SHA256SUMS)
 cp -a -- evidence/. "$output/"

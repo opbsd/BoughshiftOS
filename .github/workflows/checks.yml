@@ -135,21 +135,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cpio mtools xorriso qemu-system-x86 ovmf
-      - name: Reproduce dynamic C and C++ probes without network access
+      - name: Reproduce the ABI probes and Wayland fixture without network access
         shell: bash
         run: |
           mkdir -p dist/desktop-abi
           ./tools/check_desktop_abi.sh fetch "$RUNNER_TEMP/desktop-abi-inputs"
+          python3 tools/prepare_qt_wayland.py fetch "$RUNNER_TEMP/desktop-abi-inputs"
           ./tools/check_desktop_abi.sh check "$RUNNER_TEMP/desktop-abi-inputs" \
-              dist/desktop-abi/evidence 2>&1 | tee dist/desktop-abi/build.log
+              dist/desktop-abi/evidence --qt-wayland 2>&1 | tee dist/desktop-abi/build.log
           ./tools/check_desktop_abi.sh check "$RUNNER_TEMP/desktop-abi-inputs" \
-              "$RUNNER_TEMP/desktop-abi-repeat" 2>&1 | tee dist/desktop-abi/repeat.log
+              "$RUNNER_TEMP/desktop-abi-repeat" --qt-wayland 2>&1 | tee dist/desktop-abi/repeat.log
           (cd "$RUNNER_TEMP/desktop-abi-repeat" && sha256sum -c SHA256SUMS)
           cmp dist/desktop-abi/evidence/SHA256SUMS "$RUNNER_TEMP/desktop-abi-repeat/SHA256SUMS"
       - name: Verify the dynamic runtime as the regular guest user
         run: |
           (cd dist/native && sha256sum -c SHA256SUMS)
-          python3 tools/run_native_vm.py --tcg --check --desktop-abi dist/desktop-abi/evidence \
+          python3 tools/run_native_vm.py --tcg --check --desktop-abi dist/desktop-abi/evidence --qt-wayland \
               --log dist/desktop-abi/qemu-serial.log dist/native/rootweave-native-0.1.0-x86_64.iso
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

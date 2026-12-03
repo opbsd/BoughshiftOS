@@ -51,9 +51,10 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
 - **P01-T06 — IN_PROGRESS.** The dynamic C and C++ gate is verified on
   the isolated x86-64 glibc sysroot and the offline UEFI guest. See the
   [ABI probe checkpoint](../checkpoints/2026-12-03-desktop-abi-probes.md).
-  Continue with the Qt/Wayland and application gates in the
-  [ADR-002 matrix](../decisions/0002-libc.md#validation) before selecting
-  the desktop ABI.
+  The [headless Qt and Wayland trial](../checkpoints/2026-12-03-qt-wayland.md)
+  mapped a dynamic Qt raster surface with Weston and Pixman. Continue with
+  PySide6 and the application gates in the
+  [ADR-002 matrix](../decisions/0002-libc.md#validation).
 - **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
   service and recovery checks. Record [ADR-004](../decisions/0004-init.md).
 - **P01-T08 — TODO.** Record boot diagnostics and failure handling. Exercise

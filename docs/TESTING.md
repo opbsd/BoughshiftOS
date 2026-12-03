@@ -125,6 +125,38 @@ the inputs and require checksum rejection with an empty output. For a
 negative guest test, stage a disposable overlay without a needed library
 and confirm the guest checks fail.
 
+### Headless Qt and Wayland trial
+
+Use the [dynamic ABI build and VM tools](#dynamic-desktop-abi-probes)
+with Python 3.11 or later. Fetch the locked Debian binary fixtures into
+the same input directory as the Bootlin SDK. The offline build stages
+their shared libraries alongside the Bootlin glibc and compiles the probe
+against the staged Qt headers.
+
+```sh
+scratch=$(mktemp -d)
+./tools/check_desktop_abi.sh fetch "$scratch/inputs"
+python3 tools/prepare_qt_wayland.py fetch "$scratch/inputs"
+for run in a b; do
+    ./tools/check_desktop_abi.sh check "$scratch/inputs" "$scratch/$run" --qt-wayland
+    (cd "$scratch/$run" && sha256sum -c SHA256SUMS)
+done
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+(cd dist/native && sha256sum -c SHA256SUMS)
+python3 tools/run_native_vm.py --tcg --check --desktop-abi "$scratch/a" --qt-wayland \
+    --log "$scratch/qt-wayland-serial.log" dist/native/rootweave-native-0.1.0-x86_64.iso
+```
+
+Inspect `wayland-inputs.sha256`, `wayland-link.txt`, `wayland-elf.txt`
+and `wayland-loader.txt` for the package inputs and the client and module
+dependencies. The guest runs Weston headless with Pixman and loads Qt's
+Wayland platform plugin as UID 1000. Require a shared-memory buffer on an
+XDG-configured surface, a commit, and the compositor's output-enter event
+for that surface. The log also records the original ABI probes and Field
+Notes. For a negative test, remove the XDG shell integration from a
+disposable copy of the overlay. Update that copy's tar checksum and
+require the guest check to fail.
+
 ## Recovery
 
 ```sh
