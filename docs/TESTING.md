@@ -157,6 +157,40 @@ Notes. For a negative test, remove the XDG shell integration from a
 disposable copy of the overlay. Update that copy's tar checksum and
 require the guest check to fail.
 
+### Dynamic CPython and PySide6 trial
+
+Use the [headless Wayland procedure](#headless-qt-and-wayland-trial)
+with the `--pyside6` option for fixture acquisition, build and guest
+verification. This option also runs the C++ Qt probe. Allow 1 GiB for
+the guest and space for the host and target CPython builds.
+
+```sh
+scratch=$(mktemp -d)
+./tools/check_desktop_abi.sh fetch "$scratch/inputs"
+python3 tools/prepare_qt_wayland.py fetch "$scratch/inputs" --pyside6
+for run in a b; do
+    ./tools/check_desktop_abi.sh check "$scratch/inputs" "$scratch/$run" --pyside6
+    (cd "$scratch/$run" && sha256sum -c SHA256SUMS)
+done
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+(cd dist/native && sha256sum -c SHA256SUMS)
+python3 tools/run_native_vm.py --tcg --check --desktop-abi "$scratch/a" --pyside6 \
+    --log "$scratch/pyside6-serial.log" dist/native/rootweave-native-0.1.0-x86_64.iso
+```
+
+Inspect `pyside6-inputs.sha256`, `pyside6-cpython-build.log`,
+`pyside6-loader.txt` and `pyside6-elf.txt`. The interpreter must request
+the Bootlin glibc loader and resolve its shared `libpython`. The guest
+must import `PySide6.QtGui`, resolve its Qt libraries and Wayland plugin
+within the wheel's private prefix, and map the raster surface through
+Weston as UID 1000. The regular preview continues to use its static
+interpreter.
+
+For a negative test, remove the private `libqwayland.so` from a
+disposable copy of the overlay and update that copy's tar checksum.
+Require the C++ Qt check and PySide6 import to pass and the PySide6
+guest check to fail.
+
 ## Recovery
 
 ```sh

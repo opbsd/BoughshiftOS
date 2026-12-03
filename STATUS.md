@@ -6,17 +6,17 @@
 **Current milestone** · P01-M02 · Core decisions and console\
 **Next actionable task** · P01-T06 · IN_PROGRESS\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
-**Latest engineering checkpoint** · [2026-12-03 · Headless Qt and Wayland](docs/checkpoints/2026-12-03-qt-wayland.md)\
+**Latest engineering checkpoint** · [2026-12-03 · Dynamic CPython and PySide6](docs/checkpoints/2026-12-03-pyside6.md)\
 **Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
 Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation).
-Use the [headless Wayland trial](docs/TESTING.md#headless-qt-and-wayland-trial)
-as a reference. Lock a matching dynamic CPython, PySide6 and Qt set for
-the glibc sysroot. Start with `import PySide6.QtGui` in the guest, inspect
-the extension's loader dependencies and use PySide6 to map a raster
-window in the test compositor.
+Start the browser gate with an upstream x86-64 Firefox binary. Lock and
+verify the archive, inspect the ELF interpreter and dynamic dependencies,
+and try an offline headless startup in a disposable guest using the glibc
+sysroot. The [PySide6 trial](docs/TESTING.md#dynamic-cpython-and-pyside6-trial)
+provides a reference for staging and inspecting a binary ABI fixture.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -56,6 +56,9 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- The P01-T06 [PySide6 checkpoint](docs/checkpoints/2026-12-03-pyside6.md)
+  records the source-built dynamic CPython, the private Qt runtime and a
+  mapped PySide6 raster window in the offline UEFI guest.
 - The P01-T06 [Qt and Wayland checkpoint](docs/checkpoints/2026-12-03-qt-wayland.md)
   records the reproducible Qt and Weston overlay and the mapped shared-memory
   surface in the offline UEFI guest.

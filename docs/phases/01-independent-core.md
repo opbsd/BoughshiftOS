@@ -52,8 +52,10 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   the isolated x86-64 glibc sysroot and the offline UEFI guest. See the
   [ABI probe checkpoint](../checkpoints/2026-12-03-desktop-abi-probes.md).
   The [headless Qt and Wayland trial](../checkpoints/2026-12-03-qt-wayland.md)
-  mapped a dynamic Qt raster surface with Weston and Pixman. Continue with
-  PySide6 and the application gates in the
+  mapped a dynamic Qt raster surface with Weston and Pixman. The
+  [PySide6 trial](../checkpoints/2026-12-03-pyside6.md) passed the same
+  guest check using source-built dynamic CPython and a private Qt wheel
+  runtime. Continue with the browser and application gates in the
   [ADR-002 matrix](../decisions/0002-libc.md#validation).
 - **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
   service and recovery checks. Record [ADR-004](../decisions/0004-init.md).
