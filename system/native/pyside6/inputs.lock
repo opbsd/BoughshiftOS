@@ -1,0 +1,5 @@
+# Filename SHA-256 URL. The CPython release comes from ../sources.lock.
+pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2 https://files.pythonhosted.org/packages/84/58/7ecca315073e1ef37bacc1d5afcf005cb91a9ca1c98224d17cfd7bb252f4/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03 https://files.pythonhosted.org/packages/09/5d/9312919bf4b9697d55eab81345e7e549e0d45f0414452ef7624782f5721e/shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl
+libgl1_1.6.0-1_amd64.deb 6f89b1702c48e9a2437bb3c1ffac8e1ab2d828fc28b3d14b2eecd4cc19b2c790 https://deb.debian.org/debian/pool/main/libg/libglvnd/libgl1_1.6.0-1_amd64.deb
+zlib1g-dev_1.2.13.dfsg-1+deb12u1_amd64.deb 99de052172986373ee8489feb360fc94aaccf800758884546236a90e70e8c12c https://deb.debian.org/debian-security/pool/updates/main/z/zlib/zlib1g-dev_1.2.13.dfsg-1+deb12u1_amd64.deb

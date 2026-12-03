@@ -2,13 +2,15 @@
 """Stage the locked Qt and Weston fixtures for the native ABI experiment."""
 
 import argparse
-from hashlib import file_digest
 from pathlib import Path
 import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
+
+from abi_inputs import checksum, fetch, install, loader_dependencies, verify
+import pyside6_abi
 
 
 PROFILE = Path(__file__).resolve().parents[1] / "system/native/qt-wayland"
@@ -28,11 +30,6 @@ XKB = Path("usr/share/X11/xkb")
 GUEST_CHECK = Path("usr/share/rootweave/qt-wayland/check.py")
 
 
-def checksum(path):
-    with path.open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
-
-
 def locked_packages():
     packages = {}
     for line in (PROFILE / "packages.lock").read_text().splitlines():
@@ -49,36 +46,6 @@ def locked_packages():
     if not packages:
         raise ValueError("The Wayland dependency lock is empty")
     return packages
-
-
-def verify(path, digest):
-    if checksum(path) != digest:
-        raise ValueError(f"Checksum mismatch: {path.name}")
-
-
-def fetch(inputs, packages):
-    inputs.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".qt-wayland-", dir=inputs) as directory:
-        for name, (digest, url) in packages.items():
-            dest = inputs / name
-            if not dest.exists():
-                download = Path(directory) / name
-                subprocess.run(
-                    ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-                     "--connect-timeout", "15", "--max-time", "120",
-                     "--proto", "=https", "--proto-redir", "=https",
-                     "--output", str(download), url], check=True,
-                )
-                verify(download, digest)
-                download.replace(dest)
-            verify(dest, digest)
-    print(f"Verified {len(packages)} Qt and Weston packages")
-
-
-def install(source, dest):
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, dest)
-    dest.chmod(0o755 if source.stat().st_mode & 0o111 else 0o644)
 
 
 def stage_packages(inputs, packages, work):
@@ -116,35 +83,26 @@ def stage_libraries(sysroot, stage, runtime, binary, evidence):
     loader = sysroot / "lib64/ld-linux-x86-64.so.2"
     search = (sysroot / "lib", sysroot / "usr/lib", stage / MULTIARCH,
               stage / WESTON_LIBS, stage / "lib/x86_64-linux-gnu")
-    with (evidence / "wayland-loader.txt").open("w") as report:
-        for image in (binary, *(stage / path for path in COMPONENTS)):
-            listings = subprocess.check_output(
-                [str(loader), "--inhibit-cache", "--library-path", ":".join(map(str, search)),
-                 "--list", str(image)], text=True,
-            )
-            print(image.name, listings, sep="\n", file=report)
-            for line in listings.splitlines():
-                if " => " not in line:
-                    continue
-                path = Path(line.split(" => ", 1)[1].split(" (", 1)[0])
-                resolved = path.resolve(strict=True)
-                if resolved.is_relative_to(sysroot):
-                    # The serial ABI overlay already stages the core C/C++ runtimes.
-                    candidates = (runtime / "lib64" / path.name, runtime / "usr/lib64" / path.name)
-                    dest = next((item for item in candidates if item.exists()), candidates[0])
-                elif resolved.is_relative_to(stage):
-                    relpath = path.relative_to(stage)
-                    dest = runtime / (relpath if relpath.parent == WESTON_LIBS
-                                      else Path("usr/lib64") / path.name)
-                else:
-                    raise RuntimeError(f"Unexpected library for {image.name}: {path}")
-                if dest.exists():
-                    verify(dest, checksum(path))
-                else:
-                    install(path, dest)
+    images = (binary, *(stage / path for path in COMPONENTS))
+    for image, path in loader_dependencies(loader, search, images, evidence / "wayland-loader.txt"):
+        resolved = path.resolve(strict=True)
+        if resolved.is_relative_to(sysroot):
+            # The serial ABI overlay already stages the core C/C++ runtimes.
+            candidates = (runtime / "lib64" / path.name, runtime / "usr/lib64" / path.name)
+            dest = next((item for item in candidates if item.exists()), candidates[0])
+        elif resolved.is_relative_to(stage):
+            relpath = path.relative_to(stage)
+            dest = runtime / (relpath if relpath.parent == WESTON_LIBS
+                              else Path("usr/lib64") / path.name)
+        else:
+            raise RuntimeError(f"Unexpected library for {image.name}: {path}")
+        if dest.exists():
+            verify(dest, checksum(path))
+        else:
+            install(path, dest)
 
 
-def build(inputs, packages, sysroot, cxx, runtime, evidence):
+def build(inputs, packages, sysroot, cxx, runtime, evidence, with_pyside6):
     with TemporaryDirectory(prefix="qt-wayland-") as directory:
         work = Path(directory)
         stage = stage_packages(inputs, packages, work)
@@ -160,6 +118,8 @@ def build(inputs, packages, sysroot, cxx, runtime, evidence):
                 [readelf, "-hlWdV", str(binary), *(str(runtime / file) for file in COMPONENTS)],
                 stdout=report, check=True,
             )
+        if with_pyside6:
+            pyside6_abi.build(inputs, sysroot, cxx, runtime, evidence, stage / MULTIARCH)
     (evidence / "wayland-inputs.sha256").write_text(
         "".join(f"{digest}  {name}\n" for name, (digest, _) in packages.items())
     )
@@ -169,18 +129,23 @@ def build(inputs, packages, sysroot, cxx, runtime, evidence):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("fetch").add_argument("inputs", type=Path)
+    acquire = commands.add_parser("fetch")
+    acquire.add_argument("inputs", type=Path)
+    acquire.add_argument("--pyside6", action="store_true")
     prepare = commands.add_parser("build")
     for path in ("inputs", "sysroot", "runtime", "evidence"):
         prepare.add_argument(path, type=lambda value: Path(value).resolve(strict=True))
     # The Bootlin compiler wrapper uses the invoked filename to select the tool.
     prepare.add_argument("cxx", type=Path)
+    prepare.add_argument("--pyside6", action="store_true")
     args = parser.parse_args()
     packages = locked_packages()
     if args.command == "fetch":
         fetch(args.inputs, packages)
+        if args.pyside6:
+            fetch(args.inputs, pyside6_abi.locked_inputs())
     else:
-        build(args.inputs, packages, args.sysroot, args.cxx.absolute(), args.runtime, args.evidence)
+        build(args.inputs, packages, args.sysroot, args.cxx.absolute(), args.runtime, args.evidence, args.pyside6)
 
 
 if __name__ == "__main__":

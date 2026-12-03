@@ -2,6 +2,7 @@
 """Boot the RootWeave native preview in an offline UEFI VM."""
 
 import argparse
+import gzip
 import os
 from pathlib import Path
 import selectors
@@ -122,7 +123,11 @@ def desktop_abi_boot(image, evidence, work):
             ["cpio", "--null", "--create", "--format=newc", "--owner=0:0", "--reproducible", "--quiet"],
             cwd=runtime, input=b"\0".join(filenames) + b"\0", stdout=stream, check=True,
         )
-    return ["-kernel", str(kernel), "-initrd", str(overlay)]
+    compressed = overlay.with_suffix(".cpio.gz")
+    with overlay.open("rb") as source, compressed.open("wb") as dest:
+        with gzip.GzipFile(fileobj=dest, mode="wb", compresslevel=1, mtime=0) as archive:
+            shutil.copyfileobj(source, archive)
+    return ["-kernel", str(kernel), "-initrd", str(compressed)]
 
 
 def find_firmware(directory):
@@ -143,6 +148,8 @@ def main():
                         help="Also boot and exercise the dynamic runtime from the ABI trial.")
     parser.add_argument("--qt-wayland", action="store_true",
                         help="Also run the headless Weston and Qt check in the ABI overlay.")
+    parser.add_argument("--pyside6", action="store_true",
+                        help="Also verify dynamic CPython and PySide6 with headless Weston.")
     parser.add_argument("--tcg", action="store_true", help="Use QEMU software emulation.")
     parser.add_argument("--ovmf-directory", type=Path,
                         help="Folder with the 4 MiB OVMF code and variable images.")
@@ -154,18 +161,20 @@ def main():
     code, stored_variables = firmware
     if (args.log or args.desktop_abi) and not args.check:
         parser.error("--log and --desktop-abi require --check.")
-    if args.qt_wayland and not args.desktop_abi:
-        parser.error("--qt-wayland requires --desktop-abi.")
+    if (args.qt_wayland or args.pyside6) and not args.desktop_abi:
+        parser.error("--qt-wayland and --pyside6 require --desktop-abi.")
 
     kvm = not args.tcg and os.access("/dev/kvm", os.R_OK | os.W_OK)
     accelerator, cpu = ("kvm", "host") if kvm else ("tcg", "max")
+    # The larger overlay needs room for both the initrd and its unpacked files.
+    memory = "1024" if args.pyside6 else "512"
     with TemporaryDirectory(prefix="rootweave-vm-") as directory:
         work = Path(directory)
         variables = work / "OVMF_VARS.fd"
         shutil.copyfile(stored_variables, variables)
         command = [
             "qemu-system-x86_64", "-name", "RootWeave Native Preview",
-            "-machine", f"q35,accel={accelerator}", "-cpu", cpu, "-m", "512", "-smp", "2",
+            "-machine", f"q35,accel={accelerator}", "-cpu", cpu, "-m", memory, "-smp", "2",
             "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
             "-drive", f"if=pflash,format=raw,file={variables}",
             "-cdrom", str(image), "-boot", "order=d", "-nic", "none", "-display", "none",
@@ -176,14 +185,18 @@ def main():
                 # Direct EFI-stub boot accepts a separate initramfs. Regular checks boot the ISO.
                 command += desktop_abi_boot(image, args.desktop_abi, work)
                 guest_checks += " && " + ABI_CHECK
-            if args.qt_wayland:
+            if args.qt_wayland or args.pyside6:
                 guest_checks += " && " + QT_WAYLAND_CHECK
+            if args.pyside6:
+                guest_checks += " && " + QT_WAYLAND_CHECK + " --pyside6"
             run_check(command + ["-monitor", "none", "-serial", "stdio"],
                       args.log, 60 if kvm else 240, guest_checks)
             if args.desktop_abi:
                 print("Dynamic C and C++ ABI probes passed in the guest.")
-            if args.qt_wayland:
+            if args.qt_wayland or args.pyside6:
                 print("Qt loaded its Wayland plugin and Weston mapped the guest surface.")
+            if args.pyside6:
+                print("Dynamic CPython imported PySide6 and Weston mapped its raster surface.")
             return 0
         return subprocess.call(command + ["-serial", "mon:stdio"])
 
