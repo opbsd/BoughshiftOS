@@ -2,6 +2,7 @@
 """Prepare an offline source build of Firefox for the x86-64 glibc ABI trial."""
 
 import argparse
+import os
 from pathlib import Path
 import re
 import shutil
@@ -62,6 +63,22 @@ def unpack_locked(inputs, archives, destination, work, strip=0):
         archive.unlink()
 
 
+def normalize_target_links(sysroot):
+    # Debian development packages can link into /lib using absolute paths.
+    # Outside a chroot the linker would resolve those paths on the host.
+    for path in TARGET_FILES:
+        for link in (sysroot / path).rglob("*"):
+            if not link.is_symlink():
+                continue
+            target = link.readlink()
+            if target.is_absolute():
+                staged_target = (sysroot / target.relative_to("/")).resolve(strict=True)
+                if not staged_target.is_relative_to(sysroot):
+                    raise ValueError(f"Target development link escapes the sysroot: {link}")
+                link.unlink()
+                link.symlink_to(os.path.relpath(staged_target, link.parent))
+
+
 def prepare(inputs, workspace, source, sdk, host_tools, libraries):
     if workspace.exists():
         raise FileExistsError(f"Source build workspace already exists: {workspace}")
@@ -84,6 +101,7 @@ def prepare(inputs, workspace, source, sdk, host_tools, libraries):
                 if (entry.is_symlink() or entry.is_file()) and (destination.is_symlink() or destination.exists()):
                     raise ValueError(f"Package files overlap the SDK at {destination.relative_to(sysroot)}")
             shutil.copytree(package_tree, sysroot / path, symlinks=True, dirs_exist_ok=True)
+        normalize_target_links(sysroot)
         packages.rename(staged / "packages")
         # Clang's host resource directory supplies headers. The locked WASI
         # compiler runtime supplies the wasm libraries under the same prefix.
@@ -117,8 +135,8 @@ def overlay(workspace, archive, base_abi, output):
         staged.mkdir()
         browser = work / "browser.tar"
         shutil.copyfile(archive, browser)
-        stage_browser(browser, workspace / "sysroot", workspace / "packages",
-                      runtime, staged, "llvm-readelf")
+        stage_browser(browser, (workspace / "sysroot").resolve(strict=True),
+                      (workspace / "packages").resolve(strict=True), runtime, staged, "llvm-readelf")
         payload = staged / "runtime.tar"
         subprocess.run(["tar", "--sort=name", "--mtime=@1796342400", "--owner=0", "--group=0",
                         "--numeric-owner", "-cf", str(payload), "lib64", "usr", "etc", "opt"],

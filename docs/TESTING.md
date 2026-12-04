@@ -227,8 +227,9 @@ tar, zstd and dpkg-deb. The [checkpoint](checkpoints/2026-12-04-firefox-source.m
 records the tested host versions. The [source build lock](../system/native/firefox/source-build.lock)
 supplies Mozilla's source archive, additional Arch host tools and Debian
 target development files. The Bootlin SDK supplies the target glibc and
-C++ runtime. The build namespace mounts the host tools, source and
-sysroot read-only and has no network access.
+C++ runtime. Preparation converts absolute development library symlinks
+into relative links within the staged sysroot. The build namespace mounts
+the host tools, source and sysroot read-only and has no network access.
 
 ```sh
 mkdir -p build
