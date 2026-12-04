@@ -65,6 +65,27 @@ def stage_libraries(sysroot, packages, runtime, browser, evidence):
             raise RuntimeError(f"Unstaged library for {image.name}: {path}")
 
 
+def stage_browser(archive_path, sysroot, stage, runtime, evidence, readelf):
+    (runtime / "opt").mkdir()
+    subprocess.run(
+        ["tar", "--extract", "--file", str(archive_path), "--no-same-owner", "--no-same-permissions"],
+        cwd=runtime / "opt", check=True,
+    )
+    browser = runtime / "opt/firefox"
+    elf = subprocess.check_output(
+        [readelf, "-hlWdV", "firefox", "libxul.so", "libmozgtk.so", "libmozsandbox.so"],
+        cwd=browser, text=True,
+    )
+    (evidence / "firefox-elf.txt").write_text(elf)
+    if not re.search(r"Machine:.*X86-64", elf) or f"Requesting program interpreter: {INTERPRETER}]" not in elf:
+        raise ValueError("Expected the x86-64 glibc interpreter in Firefox")
+    stage_libraries(sysroot, stage, runtime, browser, evidence)
+    for path in ("etc/fonts/fonts.conf", "usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        install(stage / path, runtime / path)
+    guest = runtime / "usr/share/rootweave/firefox"
+    install(PROFILE / "guest_check.py", guest / "check.py")
+
+
 def build(inputs, browser_input, packages, sysroot, runtime, evidence, readelf):
     with TemporaryDirectory(prefix="firefox-abi-") as directory:
         work = Path(directory)
@@ -73,25 +94,8 @@ def build(inputs, browser_input, packages, sysroot, runtime, evidence, readelf):
         shutil.copyfile(inputs / name, archive_path)
         verify(archive_path, digest)
         stage = stage_packages(inputs, packages, work)
-        (runtime / "opt").mkdir()
-        subprocess.run(
-            ["tar", "--extract", "--file", str(archive_path), "--no-same-owner", "--no-same-permissions"],
-            cwd=runtime / "opt", check=True,
-        )
-        browser = runtime / "opt/firefox"
-        elf = subprocess.check_output(
-            [readelf, "-hlWdV", "firefox", "libxul.so", "libmozgtk.so", "libmozsandbox.so"],
-            cwd=browser, text=True,
-        )
-        (evidence / "firefox-elf.txt").write_text(elf)
-        if not re.search(r"Machine:.*X86-64", elf) or f"Requesting program interpreter: {INTERPRETER}]" not in elf:
-            raise ValueError("Expected the x86-64 glibc interpreter in Firefox")
-        stage_libraries(sysroot, stage, runtime, browser, evidence)
-        for path in ("etc/fonts/fonts.conf", "usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
-            install(stage / path, runtime / path)
+        stage_browser(archive_path, sysroot, stage, runtime, evidence, readelf)
 
-    guest = runtime / "usr/share/rootweave/firefox"
-    install(PROFILE / "guest_check.py", guest / "check.py")
     (evidence / "firefox-inputs.sha256").write_text(
         "".join(f"{digest}  {name}\n" for name, (digest, _) in (browser_input | packages).items())
     )
