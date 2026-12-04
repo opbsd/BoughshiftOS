@@ -219,6 +219,39 @@ as UID 1000. The boot uses 2 GiB with no disk or network adapter.
 The [Firefox checkpoint](checkpoints/2026-12-04-firefox.md) records
 the upstream signature, runtime inputs and scope of the result.
 
+### Source-built Firefox ABI trial
+
+The local trial uses an Arch x86-64 build host with Clang and LLD 23,
+Rust, Cargo, Python, Node.js, GNU make, pkgconf, Bubblewrap, curl, GNU
+tar, zstd and dpkg-deb. The [checkpoint](checkpoints/2026-12-04-firefox-source.md)
+records the tested host versions. The [source build lock](../system/native/firefox/source-build.lock)
+supplies Mozilla's source archive, additional Arch host tools and Debian
+target development files. The Bootlin SDK supplies the target glibc and
+C++ runtime. The build namespace mounts the host tools, source and
+sysroot read-only and has no network access.
+
+```sh
+mkdir -p build
+scratch=$(mktemp -d "$PWD/build/firefox-source.XXXXXXXX")
+python3 tools/prepare_firefox_source.py fetch "$scratch/inputs"
+python3 tools/prepare_firefox_source.py prepare "$scratch/inputs" "$scratch/work"
+tools/run_firefox_source.sh "$scratch/work" configure
+tools/run_firefox_source.sh "$scratch/work" build -j 7
+tools/run_firefox_source.sh "$scratch/work" package
+./tools/check_desktop_abi.sh check "$scratch/inputs" "$scratch/core"
+browser=$(find "$scratch/work/obj/dist" -maxdepth 1 -name 'firefox-*.tar.xz' -print -quit)
+python3 tools/prepare_firefox_source.py overlay "$scratch/work" "$browser" "$scratch/core" "$scratch/guest"
+(cd dist/native && sha256sum -c SHA256SUMS)
+python3 tools/run_native_vm.py --tcg --check --desktop-abi "$scratch/guest" --firefox \
+    --log "$scratch/firefox-source-serial.log" dist/native/rootweave-native-0.1.0-x86_64.iso
+```
+
+The source build uses the experimental [mozconfig](../system/native/firefox/source-build.mozconfig).
+The guest overlay records the packaged browser checksum, ELF requirements
+and resolved libraries. It runs the same local HTML screenshot probe
+as the upstream binary. Place the workspace on a Linux filesystem with
+room for the extracted source tree, build objects and guest overlay.
+
 ## Recovery
 
 ```sh

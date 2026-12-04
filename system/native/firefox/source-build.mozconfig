@@ -1,0 +1,12 @@
+mk_add_options MOZ_OBJDIR=/obj
+ac_add_options --disable-bootstrap
+ac_add_options --enable-project=browser
+ac_add_options --target=x86_64-unknown-linux-gnu
+ac_add_options --with-sysroot=/target
+ac_add_options --with-wasi-sysroot=/tools/share/wasi-sysroot
+ac_add_options --enable-linker=lld
+ac_add_options --enable-optimize=-O1
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+ac_add_options --disable-updater
+ac_add_options --disable-crashreporter

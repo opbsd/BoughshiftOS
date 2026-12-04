@@ -6,16 +6,16 @@
 **Current milestone** · P01-M02 · Core decisions and console\
 **Next actionable task** · P01-T06 · IN_PROGRESS\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
-**Latest engineering checkpoint** · [2026-12-04 · Upstream Firefox headless ABI trial](docs/checkpoints/2026-12-04-firefox.md)\
+**Latest engineering checkpoint** · [2026-12-04 · Source-built Firefox ABI trial](docs/checkpoints/2026-12-04-firefox-source.md)\
 **Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
 Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation).
-Start the source-built Firefox comparison by verifying the matching ESR
-source archive and inventorying the required build tools and target
-libraries. Reuse the [headless guest probe](docs/TESTING.md#upstream-firefox-headless-trial)
-to compare the resulting build with the upstream Linux binary.
+The locked Firefox ESR source workspace and offline configuration pass
+against the Bootlin glibc sysroot. Complete the [source build, package
+and guest checks](docs/TESTING.md#source-built-firefox-abi-trial) to compare
+the compiled browser with the upstream Linux binary.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -55,6 +55,10 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- The P01-T06 [source Firefox checkpoint](docs/checkpoints/2026-12-04-firefox-source.md)
+  records the verified source and staged dependencies, two successful
+  offline configurations, and the guest overlay control using the upstream
+  binary. Verification of the source-built browser is in progress.
 - The P01-T06 [Firefox checkpoint](docs/checkpoints/2026-12-04-firefox.md)
   records the signed upstream ESR archive, glibc and GTK dependency
   resolution, matching offline overlays and a local page rendered as

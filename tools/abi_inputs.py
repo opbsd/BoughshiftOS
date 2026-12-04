@@ -17,7 +17,7 @@ def verify(path, digest):
         raise ValueError(f"Checksum mismatch: {path.name}")
 
 
-def fetch(inputs, packages):
+def fetch(inputs, packages, *, timeout=120):
     inputs.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".abi-input-", dir=inputs) as directory:
         for name, (digest, url) in packages.items():
@@ -26,7 +26,7 @@ def fetch(inputs, packages):
                 download = Path(directory) / name
                 subprocess.run(
                     ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-                     "--connect-timeout", "15", "--max-time", "120",
+                     "--connect-timeout", "15", "--max-time", str(timeout),
                      "--proto", "=https", "--proto-redir", "=https",
                      "--output", str(download), url], check=True,
                 )

@@ -57,7 +57,10 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   guest check using source-built dynamic CPython and a private Qt wheel
   runtime. The [upstream Firefox trial](../checkpoints/2026-12-04-firefox.md)
   reproduced the glibc and GTK overlay and rendered a local page as UID 1000
-  in the offline UEFI guest. Continue with the source-built browser and
+  in the offline UEFI guest. The
+  [source build preparation](../checkpoints/2026-12-04-firefox-source.md)
+  passed offline configuration against that sysroot. Complete the
+  source build and guest comparison, then continue with the
   remaining application gates in the
   [ADR-002 matrix](../decisions/0002-libc.md#validation).
 - **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
