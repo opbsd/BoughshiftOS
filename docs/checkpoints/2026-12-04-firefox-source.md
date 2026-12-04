@@ -61,7 +61,41 @@ inputs in a fresh workspace. A corrupt source archive and a corrupt
 base ABI archive were each rejected without publishing an output
 directory.
 
-## Overlay controls and next step
+## Final linker correction
+
+The first full compilation reached the `libxul.so` link. Debian's
+`libdbus-1.so` development symlink pointed to an absolute path.
+That path resolved outside the staged sysroot, so LLD picked the
+static archive and rejected its non-PIC relocations. Preparation now
+rewrites the absolute target development symlinks relative to the
+staged sysroot. A shared-object probe linked with LLD then recorded
+`libdbus-1.so.3` as a dynamic dependency. The updated preparation
+passed in a fresh workspace and the incremental offline build linked
+and packaged Firefox successfully. The result was recorded from
+`main` revision `fd57f6553e69987d363b7163296e9067cac1f06c` (tree
+`348838bd7f208fbe59e048e22e17ca7b5717025d`) with the symlink correction.
+
+## Browser and guest evidence
+
+The local package identifies itself as Firefox 153.8.0 ESR, build ID
+`20261204000000`. The launcher requests `/lib64/ld-linux-x86-64.so.2`.
+The inspected ELFs require up to `GLIBC_2.44` and `GLIBCXX_3.4.31`,
+with packed relative relocations. The
+[Mozilla binary](2026-12-04-firefox.md#build-evidence) required up to
+`GLIBC_2.17` and `GLIBCXX_3.4.19`. The target loader resolved GTK 3
+and the shared D-Bus library inside the staged overlay.
+
+```text
+91ee72a1297bac48c968d687f54c40c919c839e62061ff83eab7c6ce63e71b71  firefox-153.8.0.en-US.linux-x86_64.tar.xz
+84e9a3f3250f8fbcb3a0a7f3c0e9397a69af2e49e4716ecb783e06b869e70d52  runtime.tar
+```
+
+The package was 77,563,848 bytes and the guest overlay was 341,309,440
+bytes. The guest used the same checksum-verified native ISO, OVMF, TCG
+and 2 GiB allocation as the upstream-binary trial. It booted with no
+disk or network adapter. Field Notes and both glibc ABI probes passed.
+Firefox rendered the local HTML page to a 4,936-byte, 320×200 PNG
+as UID 1000 from a fresh profile.
 
 The new overlay assembly staged the known upstream browser with the
 source trial's target library set. QEMU TCG and OVMF passed Field
@@ -71,8 +105,12 @@ builder still produced the byte-identical overlay from the previous
 checkpoint. The 27 engine tests and four offscreen desktop checks
 passed.
 
-The full source build is in progress. Run `tools/run_firefox_source.sh
-"$workspace" build -j 7` on a prepared workspace, then package the
-browser and follow the [source trial procedure](../TESTING.md#source-built-firefox-abi-trial)
-to inspect and boot the resulting overlay. The source-built browser
-rendering result remains open in P01-T06.
+## Next step
+
+The source build covers one completed local build and the same
+offline rendering workload as the Mozilla binary. A second full
+build, windowed Firefox, online browsing, hardware acceleration and
+sandbox qualification remain open. P01-T06 remains **IN_PROGRESS**.
+Start the next application gate by locking a separate upstream
+x86-64 application binary, then inspect its loader and library
+requirements before running an offline guest workload.

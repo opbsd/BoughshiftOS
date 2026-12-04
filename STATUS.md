@@ -12,10 +12,11 @@
 ## Next actionable task
 
 Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation).
-The locked Firefox ESR source workspace and offline configuration pass
-against the Bootlin glibc sysroot. Complete the [source build, package
-and guest checks](docs/TESTING.md#source-built-firefox-abi-trial) to compare
-the compiled browser with the upstream Linux binary.
+The [source-built Firefox comparison](docs/checkpoints/2026-12-04-firefox-source.md#browser-and-guest-evidence)
+passed the offline guest probe on the Bootlin glibc sysroot. Start the
+next application gate by locking a separate upstream x86-64 binary and
+inspecting its ELF and runtime library requirements before running it
+in the offline guest.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -56,9 +57,9 @@ the persisted catalog and transaction fields in `Store`.
 ## Latest test results
 
 - The P01-T06 [source Firefox checkpoint](docs/checkpoints/2026-12-04-firefox-source.md)
-  records the verified source and staged dependencies, two successful
-  offline configurations, and the guest overlay control using the upstream
-  binary. Verification of the source-built browser is in progress.
+  records the locked source and development dependencies, final linker
+  correction, observed ABI requirements and a 320×200 local screenshot
+  from the source-built browser as UID 1000 in the offline guest.
 - The P01-T06 [Firefox checkpoint](docs/checkpoints/2026-12-04-firefox.md)
   records the signed upstream ESR archive, glibc and GTK dependency
   resolution, matching offline overlays and a local page rendered as

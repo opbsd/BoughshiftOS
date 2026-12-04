@@ -58,10 +58,9 @@ boot evidence, toolchain/libc/init ADR decisions, and an offline serial test.
   runtime. The [upstream Firefox trial](../checkpoints/2026-12-04-firefox.md)
   reproduced the glibc and GTK overlay and rendered a local page as UID 1000
   in the offline UEFI guest. The
-  [source build preparation](../checkpoints/2026-12-04-firefox-source.md)
-  passed offline configuration against that sysroot. Complete the
-  source build and guest comparison, then continue with the
-  remaining application gates in the
+  [source-built Firefox trial](../checkpoints/2026-12-04-firefox-source.md)
+  built Firefox against that sysroot and passed the same offline
+  rendering probe. Continue with the remaining application gates in the
   [ADR-002 matrix](../decisions/0002-libc.md#validation).
 - **P01-T07 — TODO.** Compare init options in an isolated guest with PID 1
   service and recovery checks. Record [ADR-004](../decisions/0004-init.md).

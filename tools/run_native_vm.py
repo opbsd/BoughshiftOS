@@ -152,7 +152,7 @@ def main():
     parser.add_argument("--pyside6", action="store_true",
                         help="Also verify dynamic CPython and PySide6 with headless Weston.")
     parser.add_argument("--firefox", action="store_true",
-                        help="Also verify that upstream Firefox renders a local page headlessly.")
+                        help="Also verify that the Firefox fixture renders a local page headlessly.")
     parser.add_argument("--tcg", action="store_true", help="Use QEMU software emulation.")
     parser.add_argument("--ovmf-directory", type=Path,
                         help="Folder with the 4 MiB OVMF code and variable images.")
@@ -209,7 +209,7 @@ def main():
             if args.pyside6:
                 print("Dynamic CPython imported PySide6 and Weston mapped its raster surface.")
             if args.firefox:
-                print("Upstream Firefox rendered a local page headlessly in the guest.")
+                print("Firefox rendered a local page headlessly in the guest.")
             return 0
         return subprocess.call(command + ["-serial", "mon:stdio"])
 
