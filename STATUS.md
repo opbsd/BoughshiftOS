@@ -1,22 +1,21 @@
 # RootWeave status
 
-**Engineering status as of** · 2026-12-03\
+**Engineering status as of** · 2026-12-04\
 **Frozen internal baseline** · `main` commit `93db178dc315911929b255d025270d3a5b12d9e7` and tree `3a46f2b871d289d749bdebd070c11e80b9716353`\
 **Current phase** · [Phase 01 · Independent Core](docs/phases/01-independent-core.md)\
 **Current milestone** · P01-M02 · Core decisions and console\
 **Next actionable task** · P01-T06 · IN_PROGRESS\
 **Last completed task** · P01-T05 · Evaluate an isolated bootstrap toolchain\
-**Latest engineering checkpoint** · [2026-12-03 · Dynamic CPython and PySide6](docs/checkpoints/2026-12-03-pyside6.md)\
+**Latest engineering checkpoint** · [2026-12-04 · Upstream Firefox headless ABI trial](docs/checkpoints/2026-12-04-firefox.md)\
 **Latest documentation checkpoint** · [2026-12-02 · RootWeave naming and rollout](docs/checkpoints/2026-12-02-rootweave-rename.md)
 
 ## Next actionable task
 
 Continue P01-T06 with the [desktop ABI matrix](docs/decisions/0002-libc.md#validation).
-Start the browser gate with an upstream x86-64 Firefox binary. Lock and
-verify the archive, inspect the ELF interpreter and dynamic dependencies,
-and try an offline headless startup in a disposable guest using the glibc
-sysroot. The [PySide6 trial](docs/TESTING.md#dynamic-cpython-and-pyside6-trial)
-provides a reference for staging and inspecting a binary ABI fixture.
+Start the source-built Firefox comparison by verifying the matching ESR
+source archive and inventorying the required build tools and target
+libraries. Reuse the [headless guest probe](docs/TESTING.md#upstream-firefox-headless-trial)
+to compare the resulting build with the upstream Linux binary.
 
 P05-T03 remains the next task on the workspace track. Start with
 `python -m unittest discover -s tests -v -k recorded_branch` and inventory
@@ -56,6 +55,10 @@ the persisted catalog and transaction fields in `Store`.
 
 ## Latest test results
 
+- The P01-T06 [Firefox checkpoint](docs/checkpoints/2026-12-04-firefox.md)
+  records the signed upstream ESR archive, glibc and GTK dependency
+  resolution, matching offline overlays and a local page rendered as
+  UID 1000 in the offline UEFI guest.
 - The P01-T06 [PySide6 checkpoint](docs/checkpoints/2026-12-03-pyside6.md)
   records the source-built dynamic CPython, the private Qt runtime and a
   mapped PySide6 raster window in the offline UEFI guest.

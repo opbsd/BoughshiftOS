@@ -10,16 +10,18 @@ seed=x86-64--glibc--stable-2026.08-1.tar.xz
 lock="$repo/system/native/desktop-abi.lock"
 
 usage() {
-    printf 'Usage: %s fetch INPUTS | check INPUTS OUTPUT [--qt-wayland|--pyside6]\n' "$0"
+    printf 'Usage: %s fetch INPUTS | check INPUTS OUTPUT [--qt-wayland|--pyside6|--firefox]\n' "$0"
 }
 
-wayland=()
+fixture=()
 case "${1:-}:$#" in
     --help:1) usage; exit 0 ;;
     fetch:2|check:3|build:3) ;;
     check:4|build:4)
-        if [[ $4 != --qt-wayland && $4 != --pyside6 ]]; then usage >&2; exit 2; fi
-        wayland=("$4")
+        case "$4" in
+            --qt-wayland|--pyside6|--firefox) fixture=("$4") ;;
+            *) usage >&2; exit 2 ;;
+        esac
         ;;
     *) usage >&2; exit 2 ;;
 esac
@@ -63,7 +65,7 @@ if [[ $mode == check ]]; then
         --user "$(id -u):$(id -g)" --tmpfs /tmp:exec,mode=1777 \
         --volume "$repo:/project:ro" --volume "$inputs:/inputs:ro" \
         --volume "$output:/output" \
-        "$image" /project/tools/check_desktop_abi.sh build /inputs /output "${wayland[@]}"
+        "$image" /project/tools/check_desktop_abi.sh build /inputs /output "${fixture[@]}"
 fi
 
 exec 9<"$output"
@@ -226,16 +228,23 @@ mkdir -p "$runtime/usr/share/rootweave/desktop-abi"
 )
 cp -- "$runtime/usr/share/rootweave/desktop-abi/files.sha256" evidence/
 runtime_roots=(lib64 usr)
-if (( ${#wayland[@]} )); then
-    binding=()
-    if [[ ${wayland[0]} == --pyside6 ]]; then
-        binding=(--pyside6)
-        runtime_roots+=(opt)
-    fi
-    python3 "$repo/tools/prepare_qt_wayland.py" build \
-        "$inputs" "$sysroot" "$runtime" "$work/evidence" "${cxx[0]}" "${binding[@]}"
-    runtime_roots+=(etc)
-fi
+case "${fixture[0]:-}" in
+    --qt-wayland|--pyside6)
+        binding=()
+        if [[ ${fixture[0]} == --pyside6 ]]; then
+            binding=(--pyside6)
+            runtime_roots+=(opt)
+        fi
+        python3 "$repo/tools/prepare_qt_wayland.py" build \
+            "$inputs" "$sysroot" "$runtime" "$work/evidence" "${cxx[0]}" "${binding[@]}"
+        runtime_roots+=(etc)
+        ;;
+    --firefox)
+        python3 "$repo/tools/prepare_firefox.py" build \
+            "$inputs" "$sysroot" "$runtime" "$work/evidence" "$readelf"
+        runtime_roots+=(etc opt)
+        ;;
+esac
 tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
     -C "$runtime" -cf evidence/runtime.tar "${runtime_roots[@]}"
 (cd evidence && sha256sum runtime.tar > SHA256SUMS)

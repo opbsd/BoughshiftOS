@@ -152,6 +152,19 @@ jobs:
           (cd dist/native && sha256sum -c SHA256SUMS)
           python3 tools/run_native_vm.py --tcg --check --desktop-abi dist/desktop-abi/evidence --pyside6 \
               --log dist/desktop-abi/qemu-serial.log dist/native/rootweave-native-0.1.0-x86_64.iso
+      - name: Reproduce the upstream Firefox overlay and render a local page
+        shell: bash
+        run: |
+          mkdir -p dist/desktop-abi/firefox
+          python3 tools/prepare_firefox.py fetch "$RUNNER_TEMP/desktop-abi-inputs"
+          ./tools/check_desktop_abi.sh check "$RUNNER_TEMP/desktop-abi-inputs" \
+              dist/desktop-abi/firefox/evidence --firefox 2>&1 | tee dist/desktop-abi/firefox/build.log
+          ./tools/check_desktop_abi.sh check "$RUNNER_TEMP/desktop-abi-inputs" \
+              "$RUNNER_TEMP/firefox-repeat" --firefox 2>&1 | tee dist/desktop-abi/firefox/repeat.log
+          (cd "$RUNNER_TEMP/firefox-repeat" && sha256sum -c SHA256SUMS)
+          cmp dist/desktop-abi/firefox/evidence/SHA256SUMS "$RUNNER_TEMP/firefox-repeat/SHA256SUMS"
+          python3 tools/run_native_vm.py --tcg --check --desktop-abi dist/desktop-abi/firefox/evidence --firefox \
+              --log dist/desktop-abi/firefox/qemu-serial.log dist/native/rootweave-native-0.1.0-x86_64.iso
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -159,4 +172,5 @@ jobs:
           path: |
             dist/desktop-abi/
             !dist/desktop-abi/evidence/runtime.tar
+            !dist/desktop-abi/firefox/evidence/runtime.tar
           retention-days: 14

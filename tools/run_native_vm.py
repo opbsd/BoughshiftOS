@@ -54,6 +54,7 @@ ABI_CHECK = (
     "/usr/bin/desktop-abi-c && /usr/bin/desktop-abi-cxx"
 )
 QT_WAYLAND_CHECK = "python3 /usr/share/rootweave/qt-wayland/check.py"
+FIREFOX_CHECK = "python3 /usr/share/rootweave/firefox/check.py"
 
 
 def read_until(process, transcript, marker, timeout, failure=None):
@@ -150,6 +151,8 @@ def main():
                         help="Also run the headless Weston and Qt check in the ABI overlay.")
     parser.add_argument("--pyside6", action="store_true",
                         help="Also verify dynamic CPython and PySide6 with headless Weston.")
+    parser.add_argument("--firefox", action="store_true",
+                        help="Also verify that upstream Firefox renders a local page headlessly.")
     parser.add_argument("--tcg", action="store_true", help="Use QEMU software emulation.")
     parser.add_argument("--ovmf-directory", type=Path,
                         help="Folder with the 4 MiB OVMF code and variable images.")
@@ -161,20 +164,26 @@ def main():
     code, stored_variables = firmware
     if (args.log or args.desktop_abi) and not args.check:
         parser.error("--log and --desktop-abi require --check.")
-    if (args.qt_wayland or args.pyside6) and not args.desktop_abi:
-        parser.error("--qt-wayland and --pyside6 require --desktop-abi.")
+    if (args.qt_wayland or args.pyside6 or args.firefox) and not args.desktop_abi:
+        parser.error("--qt-wayland, --pyside6 and --firefox require --desktop-abi.")
+    if args.firefox and (args.qt_wayland or args.pyside6):
+        parser.error("--firefox uses a separate overlay from the Qt and PySide6 checks.")
 
     kvm = not args.tcg and os.access("/dev/kvm", os.R_OK | os.W_OK)
     accelerator, cpu = ("kvm", "host") if kvm else ("tcg", "max")
     # The larger overlay needs room for both the initrd and its unpacked files.
-    memory = "1024" if args.pyside6 else "512"
+    memory = 512
+    if args.pyside6:
+        memory = 1024
+    if args.firefox:
+        memory = 2048
     with TemporaryDirectory(prefix="rootweave-vm-") as directory:
         work = Path(directory)
         variables = work / "OVMF_VARS.fd"
         shutil.copyfile(stored_variables, variables)
         command = [
             "qemu-system-x86_64", "-name", "RootWeave Native Preview",
-            "-machine", f"q35,accel={accelerator}", "-cpu", cpu, "-m", memory, "-smp", "2",
+            "-machine", f"q35,accel={accelerator}", "-cpu", cpu, "-m", str(memory), "-smp", "2",
             "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
             "-drive", f"if=pflash,format=raw,file={variables}",
             "-cdrom", str(image), "-boot", "order=d", "-nic", "none", "-display", "none",
@@ -189,14 +198,18 @@ def main():
                 guest_checks += " && " + QT_WAYLAND_CHECK
             if args.pyside6:
                 guest_checks += " && " + QT_WAYLAND_CHECK + " --pyside6"
+            if args.firefox:
+                guest_checks += " && " + FIREFOX_CHECK
             run_check(command + ["-monitor", "none", "-serial", "stdio"],
-                      args.log, 60 if kvm else 240, guest_checks)
+                      args.log, 60 if kvm and not args.firefox else 240, guest_checks)
             if args.desktop_abi:
                 print("Dynamic C and C++ ABI probes passed in the guest.")
             if args.qt_wayland or args.pyside6:
                 print("Qt loaded its Wayland plugin and Weston mapped the guest surface.")
             if args.pyside6:
                 print("Dynamic CPython imported PySide6 and Weston mapped its raster surface.")
+            if args.firefox:
+                print("Upstream Firefox rendered a local page headlessly in the guest.")
             return 0
         return subprocess.call(command + ["-serial", "mon:stdio"])
 

@@ -191,6 +191,34 @@ disposable copy of the overlay and update that copy's tar checksum.
 Require the C++ Qt check and PySide6 import to pass and the PySide6
 guest check to fail.
 
+### Upstream Firefox headless trial
+
+Use the [desktop ABI build tools](#dynamic-desktop-abi-probes) and an
+x86-64 native preview ISO with its checksum. Fetch Firefox ESR and the
+locked Debian library fixtures before starting the offline builds.
+
+```sh
+scratch=$(mktemp -d)
+./tools/check_desktop_abi.sh fetch "$scratch/inputs"
+python3 tools/prepare_firefox.py fetch "$scratch/inputs"
+for run in a b; do
+    ./tools/check_desktop_abi.sh check "$scratch/inputs" "$scratch/$run" --firefox
+    (cd "$scratch/$run" && sha256sum -c SHA256SUMS)
+done
+cmp "$scratch/a/SHA256SUMS" "$scratch/b/SHA256SUMS"
+(cd dist/native && sha256sum -c SHA256SUMS)
+python3 tools/run_native_vm.py --tcg --check --desktop-abi "$scratch/a" --firefox \
+    --log "$scratch/firefox-serial.log" dist/native/rootweave-native-0.1.0-x86_64.iso
+```
+
+Look in `firefox-elf.txt` for the upstream ELF interpreter, needed
+libraries and symbol versions. The staged loader report shows the
+resolved dependencies after the overlay assembly. The guest uses a
+fresh profile and renders a local HTML file to an expected-size PNG
+as UID 1000. The boot uses 2 GiB with no disk or network adapter.
+The [Firefox checkpoint](checkpoints/2026-12-04-firefox.md) records
+the upstream signature, runtime inputs and scope of the result.
+
 ## Recovery
 
 ```sh

@@ -19,7 +19,7 @@ def verify(path, digest):
 
 def fetch(inputs, packages):
     inputs.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".qt-wayland-", dir=inputs) as directory:
+    with TemporaryDirectory(prefix=".abi-input-", dir=inputs) as directory:
         for name, (digest, url) in packages.items():
             dest = inputs / name
             if not dest.exists():
@@ -34,6 +34,19 @@ def fetch(inputs, packages):
                 download.replace(dest)
             verify(dest, digest)
     print(f"Verified {len(packages)} locked ABI inputs")
+
+
+def stage_packages(inputs, packages, work):
+    stage = work / "packages"
+    stage.mkdir()
+    # Check private copies before extracting any package.
+    for name, (digest, _) in packages.items():
+        dest = work / name
+        shutil.copyfile(inputs / name, dest)
+        verify(dest, digest)
+    for name in packages:
+        subprocess.run(["dpkg-deb", "--extract", str(work / name), str(stage)], check=True)
+    return stage
 
 
 def install(source, dest):
