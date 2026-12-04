@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from abi_inputs import checksum, fetch, install, loader_dependencies, verify
+from abi_inputs import checksum, fetch, install, loader_dependencies, stage_packages, verify
 import pyside6_abi
 
 
@@ -46,19 +46,6 @@ def locked_packages():
     if not packages:
         raise ValueError("The Wayland dependency lock is empty")
     return packages
-
-
-def stage_packages(inputs, packages, work):
-    stage = work / "packages"
-    stage.mkdir()
-    # Check private copies before extracting any package.
-    for name, (digest, _) in packages.items():
-        dest = work / name
-        shutil.copyfile(inputs / name, dest)
-        verify(dest, digest)
-    for name in packages:
-        subprocess.run(["dpkg-deb", "--extract", str(work / name), str(stage)], check=True)
-    return stage
 
 
 def build_probe(cxx, sysroot, stage, runtime, work, evidence):
